@@ -38,19 +38,12 @@
     .nav-item {
       border-left: 3px solid transparent;
     }
-    .pill-btn.active {
-      background-color: #0F172A;
-      color: #FFFFFF;
-      border-color: #0F172A;
-    }
-    .pill-btn.active-rpj {
-      background-color: #E3262E;
-      color: #FFFFFF;
-      border-color: #E3262E;
-    }
     .table-scroll::-webkit-scrollbar { height: 7px; width: 7px; }
     .table-scroll::-webkit-scrollbar-track { background: #F1F5F9; border-radius: 999px; }
     .table-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+    .filter-scroll::-webkit-scrollbar { height: 5px; }
+    .filter-scroll::-webkit-scrollbar-track { background: #F1F5F9; }
+    .filter-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
     .heatmap-cell { font-variant-numeric: tabular-nums; }
   </style>
 </head>
@@ -140,22 +133,24 @@
           </div>
         </div>
 
-        <!-- Global Filter Bar -->
-        <div class="px-4 sm:px-6 py-2.5 bg-slate-50/90 border-t border-slate-200/80 flex flex-wrap items-center gap-x-4 gap-y-2">
-          <!-- Multi-Select Channel Pills -->
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mr-0.5">Channel:</span>
-            <button type="button" onclick="setChannelPreset('ALL')" id="ch-btn-all" class="pill-btn px-2.5 py-1 rounded-md text-xs font-medium border border-slate-300 bg-white text-slate-700 transition">All</button>
-            <button type="button" onclick="toggleChannel('Retail')" id="ch-btn-Retail" class="pill-btn px-2.5 py-1 rounded-md text-xs font-medium border border-slate-300 bg-white text-slate-700 transition">Retail (RP)</button>
-            <button type="button" onclick="toggleChannel('RPJ')" id="ch-btn-RPJ" class="pill-btn px-2.5 py-1 rounded-md text-xs font-medium border border-slate-300 bg-white text-slate-700 transition">RPJ</button>
-            <button type="button" onclick="setChannelPreset('RP_RPJ')" id="ch-btn-rp-rpj" class="pill-btn px-2.5 py-1 rounded-md text-xs font-medium border border-slate-300 bg-white text-slate-700 transition">RP + RPJ</button>
-            <button type="button" onclick="toggleChannel('Project')" id="ch-btn-Project" class="pill-btn px-2.5 py-1 rounded-md text-xs font-medium border border-slate-300 bg-white text-slate-700 transition">Project</button>
+        <!-- Global Filter Bar (Clean Dropdowns, Scrollable) -->
+        <div class="px-4 sm:px-6 py-2.5 bg-slate-50/90 border-t border-slate-200/80 flex items-center gap-4 overflow-x-auto flex-nowrap filter-scroll">
+          <!-- Channel Dropdown (with RP + RPJ option) -->
+          <div class="flex items-center gap-1.5 shrink-0">
+            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Channel:</label>
+            <select id="filterChannel" onchange="onChannelDropdownChange()" class="text-xs border border-slate-300 rounded-md px-2.5 py-1 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-rashmi/30">
+              <option value="ALL">All Channels</option>
+              <option value="RP_RPJ">RP + RPJ (Retail &amp; Dealer Proj.)</option>
+              <option value="Retail">Retail (RP)</option>
+              <option value="RPJ">RPJ</option>
+              <option value="Project">Project</option>
+            </select>
           </div>
 
-          <div class="h-4 w-px bg-slate-300 hidden md:block"></div>
+          <div class="h-4 w-px bg-slate-300 shrink-0"></div>
 
           <!-- Month Slicer -->
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 shrink-0">
             <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Month:</label>
             <select id="filterMonth" onchange="applyFilters()" class="text-xs border border-slate-300 rounded-md px-2.5 py-1 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-rashmi/30">
               <option value="ALL">All Months</option>
@@ -163,7 +158,7 @@
           </div>
 
           <!-- Product Slicer -->
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 shrink-0">
             <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Product:</label>
             <select id="filterProduct" onchange="applyFilters()" class="text-xs border border-slate-300 rounded-md px-2.5 py-1 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-rashmi/30">
               <option value="ALL">All Products</option>
@@ -174,7 +169,7 @@
           </div>
 
           <!-- Sales Person Slicer -->
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 shrink-0">
             <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">ASO/SSO:</label>
             <select id="filterSalesPerson" onchange="applyFilters()" class="text-xs border border-slate-300 rounded-md px-2.5 py-1 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-rashmi/30">
               <option value="ALL">All Team</option>
@@ -182,7 +177,7 @@
           </div>
 
           <!-- District Slicer -->
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 shrink-0">
             <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">District:</label>
             <select id="filterDistrict" onchange="applyFilters()" class="text-xs border border-slate-300 rounded-md px-2.5 py-1 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-rashmi/30">
               <option value="ALL">All Districts</option>
@@ -452,7 +447,7 @@
     // ==================== INIT ====================
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
-      updateChannelButtonsUI();
+      updateChannelDropdownUI();
       loadInitialData();
     });
 
@@ -616,37 +611,26 @@
       event.target.value = '';
     }
 
-    // ==================== CHANNEL MULTI-SELECT ====================
-    function toggleChannel(ch) {
-      if (selectedChannels.has(ch)) {
-        if (selectedChannels.size > 1) selectedChannels.delete(ch);
-      } else {
-        selectedChannels.add(ch);
-      }
-      updateChannelButtonsUI();
+    // ==================== CHANNEL DROPDOWN ====================
+    function onChannelDropdownChange() {
+      const val = document.getElementById('filterChannel').value;
+      if (val === 'ALL') selectedChannels = new Set(['Retail', 'RPJ', 'Project']);
+      else if (val === 'RP_RPJ') selectedChannels = new Set(['Retail', 'RPJ']);
+      else selectedChannels = new Set([val]);
       applyFilters();
     }
 
-    function setChannelPreset(preset) {
-      if (preset === 'ALL') {
-        selectedChannels = new Set(['Retail', 'RPJ', 'Project']);
-      } else if (preset === 'RP_RPJ') {
-        selectedChannels = new Set(['Retail', 'RPJ']);
-      }
-      updateChannelButtonsUI();
-      applyFilters();
-    }
-
-    function updateChannelButtonsUI() {
+    function updateChannelDropdownUI() {
+      const el = document.getElementById('filterChannel');
+      if (!el) return;
       const hasR = selectedChannels.has('Retail');
       const hasRPJ = selectedChannels.has('RPJ');
       const hasP = selectedChannels.has('Project');
-
-      document.getElementById('ch-btn-all').classList.toggle('active', hasR && hasRPJ && hasP);
-      document.getElementById('ch-btn-rp-rpj').classList.toggle('active-rpj', hasR && hasRPJ && !hasP);
-      document.getElementById('ch-btn-Retail').classList.toggle('active', hasR && !(hasR && hasRPJ && hasP));
-      document.getElementById('ch-btn-RPJ').classList.toggle('active', hasRPJ && !(hasR && hasRPJ && hasP));
-      document.getElementById('ch-btn-Project').classList.toggle('active', hasP && !(hasR && hasRPJ && hasP));
+      if (hasR && hasRPJ && hasP) el.value = 'ALL';
+      else if (hasR && hasRPJ && !hasP) el.value = 'RP_RPJ';
+      else if (hasR) el.value = 'Retail';
+      else if (hasRPJ) el.value = 'RPJ';
+      else if (hasP) el.value = 'Project';
     }
 
     // ==================== SLICERS & FILTERING ====================
@@ -697,7 +681,7 @@
       document.getElementById('filterProduct').value = 'ALL';
       document.getElementById('filterSalesPerson').value = 'ALL';
       document.getElementById('filterDistrict').value = 'ALL';
-      updateChannelButtonsUI();
+      updateChannelDropdownUI();
       applyFilters();
     }
 
@@ -1034,7 +1018,6 @@
       const statusFilter = document.getElementById('dealerStatusFilter').value;
       const search = document.getElementById('dealerSearch').value.trim().toLowerCase();
 
-      // Use rows ignoring month filter so we can show dormant accounts across selected period
       const baseRows = getFilteredData(true);
       const activeRows = selMonth === 'ALL' ? baseRows : baseRows.filter(r => r.month === selMonth);
 
