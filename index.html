@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kallatra Core LLP — Panther &amp; Rashmi Sales Dashboard (FY 26-27)</title>
+
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              navy: '#0f172a',
+              navyLight: '#1e293b',
+              rashmi: '#2563eb',
+              panther: '#f97316',
+              others: '#0d9488'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <!-- SheetJS / XLSX (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Lucide Icons (CDN) -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <style>
+    /* Custom scrollbar for a crisp Power BI feel */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Sticky table column shadow */
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+      background-color: #ffffff;
+      box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.08);
+    }
+    thead .sticky-col {
+      z-index: 20;
+      background-color: #f8fafc;
+    }
+    tfoot .sticky-col {
+      background-color: #f1f5f9;
+    }
+
+    /* Smooth tab transitions */
+    .tab-panel { display: none; animation: fadeIn 0.2s ease-in-out; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Heatmap cell transition */
+    .hm-cell { transition: background-color 0.15s ease, color 0.15s ease; }
+
+    /* Toast animation */
+    #toast-container { pointer-events: none; }
+    .toast-item { pointer-events: auto; animation: slideUp 0.25s ease-out; }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-[#f1f5f9] text-slate-800 antialiased overflow-x-hidden">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden" onclick="toggleMobileSidebar(false)"></div>
+
+  <div class="flex min-h-screen w-full">
+    <!-- ==================== LEFT SIDEBAR ==================== -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-[#0f172a] text-slate-200 flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0 shrink-0 shadow-xl">
+      <div class="flex flex-col flex-1 overflow-y-auto">
+        <!-- Brand Header -->
+        <div class="flex items-center justify-between px-5 py-5 border-b border-slate-800">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-500 via-orange-500 to-teal-500 flex items-center justify-center shadow-md shrink-0">
+              <i data-lucide="bar-chart-3" class="w-5 h-5 text-white"></i>
+            </div>
+            <div>
+              <h1 class="text-sm font-bold text-white leading-tight tracking-tight">Kallatra Core LLP</h1>
+              <p class="text-[11px] text-slate-400">Panther &amp; Rashmi • FY 26-27</p>
+            </div>
+          </div>
+          <button class="lg:hidden p-1.5 text-slate-400 hover:text-white rounded-lg" onclick="toggleMobileSidebar(false)" aria-label="Close sidebar">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="px-3 py-4 space-y-1">
+          <p class="px-3 mb-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Report Pages</p>
+          <button data-tab="overview" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors bg-blue-600/20 text-blue-400 border border-blue-500/30">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span>Overview</span>
+          </button>
+          <button data-tab="targets" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent">
+            <i data-lucide="target" class="w-4 h-4"></i>
+            <span>Targets &amp; Team</span>
+          </button>
+          <button data-tab="dealers" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent">
+            <i data-lucide="grid-3x3" class="w-4 h-4"></i>
+            <span>Dealer Matrix</span>
+          </button>
+          <button data-tab="districts" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent">
+            <i data-lucide="map-pin" class="w-4 h-4"></i>
+            <span>District &amp; Channel</span>
+          </button>
+        </nav>
+
+        <!-- Data Controls Section -->
+        <div class="px-3 py-4 mt-auto border-t border-slate-800 space-y-2">
+          <p class="px-2 mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Data Management</p>
+
+          <!-- Upload Excel (.xlsx) -->
+          <label for="excel-upload" class="cursor-pointer w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white transition-colors shadow-sm">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            <span>Upload Excel (.xlsx)</span>
+          </label>
+          <input id="excel-upload" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+
+          <div class="grid grid-cols-2 gap-2">
+            <!-- Export JSON -->
+            <button id="btn-export-json" class="flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors" title="Download sales_data.json for GitHub Pages">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Export JSON</span>
+            </button>
+            <!-- Load JSON -->
+            <label for="json-upload" class="cursor-pointer flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors" title="Import a saved .json file">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span>Load JSON</span>
+            </label>
+            <input id="json-upload" type="file" accept=".json" class="hidden" />
+          </div>
+
+          <button id="btn-reset-sample" class="w-full flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-400 hover:text-amber-300 hover:bg-slate-800/60 transition-colors">
+            <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+            <span>Reset to Sample Data</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Footer Info -->
+      <div class="px-4 py-3 border-t border-slate-800 bg-slate-950/50 text-[11px] text-slate-400 flex items-center justify-between">
+        <span id="sidebar-record-count">0 records</span>
+        <span class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+          <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+          <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+        </span>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 py-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button class="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100" onclick="toggleMobileSidebar(true)" aria-label="Open menu">
+              <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+            <div class="min-w-0">
+              <h2 id="page-title" class="text-base sm:text-lg font-bold text-slate-900 truncate">Sales Performance Overview (FY 26-27)</h2>
+              <p id="page-subtitle" class="text-xs text-slate-500 truncate">Executive analytics • Units in MT • Blue: Rashmi, Orange: Panther, Teal: Others</p>
+            </div>
+          </div>
+
+          <!-- Data Source Status Badge -->
+          <div class="flex items-center gap-2">
+            <span id="data-source-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+              <span id="data-source-text">Sample Preview Data</span>
+            </span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Global Data Banner (dismissible when sample) -->
+      <div id="sample-banner" class="mx-4 sm:mx-6 mt-4 px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
+          <span>Showing <strong>built-in sample preview data</strong> matching FY 26-27 structure. Upload your <strong>PowerBi - 26-27.xlsx</strong> file, or place <code>sales_data.json</code> alongside <code>index.html</code> on GitHub Pages to share live data.</span>
+        </div>
+        <button onclick="document.getElementById('excel-upload').click()" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold transition-colors shrink-0">
+          Upload Excel Now
+        </button>
+      </div>
+
+      <!-- Global Slicer / Filter Bar -->
+      <section class="mx-4 sm:mx-6 mt-4 bg-white rounded-xl border border-slate-200 shadow-sm p-3 sm:p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2 text-xs font-semibold text-slate-700">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-blue-600"></i>
+            <span>Global Slicers</span>
+            <span id="active-filter-pill" class="hidden px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-medium">Filtered</span>
+          </div>
+          <button id="btn-clear-filters" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-red-600 hover:bg-red-50 border border-slate-200 transition-colors">
+            <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
+            <span>Clear Filters</span>
+          </button>
+        </div>
+
+        <!-- Dropdown Slicers Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Product</label>
+            <select id="filter-product" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-xs font-medium text-slate-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+              <option value="ALL">All Products</option>
+              <option value="Rashmi">Rashmi</option>
+              <option value="Panther">Panther</option>
+              <option value="Others">Others</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">RSM</label>
+            <select id="filter-rsm" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-xs font-medium text-slate-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+              <option value="ALL">All RSMs</option>
+              <option value="Gigi (RSM-North)">Gigi (RSM-North)</option>
+              <option value="Judeson (RSM-South)">Judeson (RSM-South)</option>
+              <option value="Direct">Direct / Unassigned</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">ASM</label>
+            <select id="filter-asm" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-xs font-medium text-slate-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+              <option value="ALL">All ASMs</option>
+              <option value="Ameer (ASM)">Ameer (ASM)</option>
+              <option value="Rashid (ASM-KNR, KSD)">Rashid (ASM-KNR, KSD)</option>
+              <option value="Unni (ASM-CLT, WYD)">Unni (ASM-CLT, WYD)</option>
+              <option value="None">Direct / Unassigned</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">ASO / SSO</label>
+            <select id="filter-aso" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-xs font-medium text-slate-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+              <option value="ALL">All ASO / SSO</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">District</label>
+            <select id="filter-district" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-xs font-medium text-slate-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+              <option value="ALL">All Districts</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Channel (RP/RPJ/PJ)</label>
+            <select id="filter-channel" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-xs font-medium text-slate-800 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none">
+              <option value="ALL">All Channels</option>
+              <option value="Retail">Retail (RP)</option>
+              <option value="Project">Project (PJ)</option>
+              <option value="RPJ">RPJ</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Month Multi-Select Pills -->
+        <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-1.5">
+          <span class="text-[10px] font-semibold uppercase text-slate-500 mr-1">Months:</span>
+          <button id="btn-months-all" class="px-2.5 py-1 rounded-md text-xs font-semibold border transition-colors bg-slate-900 text-white border-slate-900">All</button>
+          <div id="month-pills-container" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== MAIN PAGES CONTAINER ==================== -->
+      <main class="flex-1 p-4 sm:p-6 space-y-6">
+
+        <!-- ========== PAGE 1: OVERVIEW ========== -->
+        <div id="tab-overview" class="tab-panel active space-y-6">
+          <!-- KPI Cards Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <!-- Total Target -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 border-l-4 border-l-slate-700">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p id="kpi-target-label" class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Total Target</p>
+                  <h3 id="kpi-target-val" class="mt-1.5 text-2xl font-extrabold text-slate-900 tabular-nums">0.00</h3>
+                </div>
+                <div class="p-2.5 rounded-lg bg-slate-100 text-slate-700">
+                  <i data-lucide="target" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <p class="mt-2 text-xs text-slate-500">Units (MT) • Editable in Targets tab</p>
+            </div>
+
+            <!-- Total Achievement -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 border-l-4 border-l-emerald-500">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Total Achievement</p>
+                  <div class="mt-1.5 flex items-baseline gap-2">
+                    <h3 id="kpi-total-val" class="text-2xl font-extrabold text-slate-900 tabular-nums">0.00</h3>
+                    <span id="kpi-ach-badge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">0.00%</span>
+                  </div>
+                </div>
+                <div class="p-2.5 rounded-lg bg-emerald-50 text-emerald-600">
+                  <i data-lucide="trending-up" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <div class="mt-3 w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                <div id="kpi-ach-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <!-- Rashmi Sales -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 border-l-4 border-l-blue-600">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Rashmi Sales (MT)</p>
+                  <h3 id="kpi-rashmi-val" class="mt-1.5 text-2xl font-extrabold text-blue-600 tabular-nums">0.00</h3>
+                </div>
+                <div class="p-2.5 rounded-lg bg-blue-50 text-blue-600">
+                  <i data-lucide="layers" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <p id="kpi-rashmi-share" class="mt-2 text-xs text-slate-500">0.00% of total sales</p>
+            </div>
+
+            <!-- Panther Sales -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 border-l-4 border-l-orange-500">
+              <div class="flex items-start justify-between">
+                <div>
+                  <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Panther Sales (MT)</p>
+                  <h3 id="kpi-panther-val" class="mt-1.5 text-2xl font-extrabold text-orange-500 tabular-nums">0.00</h3>
+                </div>
+                <div class="p-2.5 rounded-lg bg-orange-50 text-orange-500">
+                  <i data-lucide="flame" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <p id="kpi-panther-share" class="mt-2 text-xs text-slate-500">0.00% of total sales</p>
+            </div>
+          </div>
+
+          <!-- Charts Row 1 -->
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <div class="xl:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Monthly Sales Trend (Apr – Dec 2026)</h3>
+                  <p class="text-xs text-slate-500">Stacked MT volume by Rashmi, Panther &amp; Others</p>
+                </div>
+              </div>
+              <div class="relative h-72 w-full">
+                <canvas id="chart-monthly-trend"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 flex flex-col">
+              <div class="mb-4">
+                <h3 class="text-sm font-bold text-slate-900">Channel Split: Retail vs Project vs RPJ</h3>
+                <p class="text-xs text-slate-500">Based on RP/RPJ/PJ classification</p>
+              </div>
+              <div class="relative h-64 w-full flex-1 flex items-center justify-center">
+                <canvas id="chart-channel-donut"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Row 2 -->
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <div class="xl:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+              <div class="mb-4">
+                <h3 class="text-sm font-bold text-slate-900">Sales by Kerala District</h3>
+                <p class="text-xs text-slate-500">Horizontal stacked breakdown (MT)</p>
+              </div>
+              <div class="relative h-80 w-full">
+                <canvas id="chart-overview-district"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Top Performers (ASO/SSO)</h3>
+                  <p class="text-xs text-slate-500">Highest total sales in selection</p>
+                </div>
+                <button onclick="switchTab('targets')" class="text-xs font-semibold text-blue-600 hover:underline">View All</button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                  <thead class="bg-slate-50 text-slate-600 uppercase text-[10px] border-y border-slate-200">
+                    <tr>
+                      <th class="py-2.5 px-2 font-semibold">Sales Person</th>
+                      <th class="py-2.5 px-2 text-right font-semibold">Target</th>
+                      <th class="py-2.5 px-2 text-right font-semibold">Ach.</th>
+                      <th class="py-2.5 px-2 text-right font-semibold">%</th>
+                    </tr>
+                  </thead>
+                  <tbody id="overview-top-performers" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== PAGE 2: TARGETS & TEAM ========== -->
+        <div id="tab-targets" class="tab-panel space-y-6">
+          <!-- Controls Bar -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <div class="flex items-center gap-2">
+                <i data-lucide="calendar" class="w-4 h-4 text-blue-600"></i>
+                <label for="targets-month-select" class="text-xs font-semibold text-slate-700">Performance Month:</label>
+                <select id="targets-month-select" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none"></select>
+              </div>
+              <span class="text-xs text-slate-500">Compare monthly achievement against editable team targets</span>
+            </div>
+            <button id="btn-open-targets-modal" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors shadow-sm">
+              <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+              <span>Edit Targets</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+            <!-- Left Panel: ASM & RSM Performance -->
+            <div class="xl:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+              <div class="mb-4">
+                <h3 class="text-sm font-bold text-slate-900">ASM &amp; RSM Performance</h3>
+                <p class="text-xs text-slate-500">Regional &amp; Area Manager Target vs Achievement</p>
+              </div>
+              <div id="asm-rsm-cards" class="space-y-4"></div>
+            </div>
+
+            <!-- Right Panel: ASO/SSO Performance Table -->
+            <div class="xl:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">ASO / SSO Performance</h3>
+                  <p class="text-xs text-slate-500">Detailed product-wise achievement breakdown (MT)</p>
+                </div>
+              </div>
+              <div class="overflow-x-auto rounded-lg border border-slate-200">
+                <table class="w-full text-xs text-left">
+                  <thead class="bg-slate-100 text-slate-700 uppercase text-[10px] border-b border-slate-200">
+                    <tr>
+                      <th class="py-3 px-3 font-bold">Sales Person</th>
+                      <th class="py-3 px-2 text-right font-bold">Target</th>
+                      <th class="py-3 px-2 text-right font-bold text-blue-700">Rashmi</th>
+                      <th class="py-3 px-2 text-right font-bold text-orange-600">Panther</th>
+                      <th class="py-3 px-2 text-right font-bold text-teal-700">Others</th>
+                      <th class="py-3 px-2 text-right font-bold">Total</th>
+                      <th class="py-3 px-3 text-right font-bold w-32">% Ach</th>
+                    </tr>
+                  </thead>
+                  <tbody id="aso-performance-tbody" class="divide-y divide-slate-100"></tbody>
+                  <tfoot id="aso-performance-tfoot" class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300"></tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== PAGE 3: DEALER MATRIX & ACTIVITY TRACKER ========== -->
+        <div id="tab-dealers" class="tab-panel space-y-6">
+          <!-- KPI Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 border-l-4 border-l-blue-600">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-semibold text-slate-500 uppercase">Active Dealers</p>
+                <i data-lucide="users" class="w-4 h-4 text-blue-600"></i>
+              </div>
+              <h3 id="kpi-dealers-active" class="mt-2 text-2xl font-extrabold text-slate-900 tabular-nums">0</h3>
+              <p class="mt-1 text-xs text-slate-500">Sold in selected month(s)</p>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 border-l-4 border-l-amber-500">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-semibold text-slate-500 uppercase">Dormant Dealers (0 Sales)</p>
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-500"></i>
+              </div>
+              <h3 id="kpi-dealers-dormant" class="mt-2 text-2xl font-extrabold text-amber-600 tabular-nums">0</h3>
+              <p class="mt-1 text-xs text-slate-500">Active in FY, 0 sales in selection</p>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 border-l-4 border-l-teal-500">
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-semibold text-slate-500 uppercase">Repeat Dealers</p>
+                <i data-lucide="repeat" class="w-4 h-4 text-teal-600"></i>
+              </div>
+              <h3 id="kpi-dealers-repeat" class="mt-2 text-2xl font-extrabold text-teal-700 tabular-nums">0</h3>
+              <p class="mt-1 text-xs text-slate-500">Bought in 2+ selected months</p>
+            </div>
+          </div>
+
+          <!-- Heatmap Table Card -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Dealer Monthly Sales Activity Heatmap</h3>
+                <p class="text-xs text-slate-500">Darker blue indicates higher MT volume • Dashes (—) indicate zero sales</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <!-- Filter Toggles -->
+                <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-100 text-xs font-medium">
+                  <button data-dealer-filter="ALL" class="dealer-filter-btn px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm">All</button>
+                  <button data-dealer-filter="ACTIVE" class="dealer-filter-btn px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900">Active</button>
+                  <button data-dealer-filter="DORMANT" class="dealer-filter-btn px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900">Dormant</button>
+                  <button data-dealer-filter="REPEAT" class="dealer-filter-btn px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900">Repeat</button>
+                </div>
+                <!-- Search Input -->
+                <div class="relative">
+                  <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+                  <input id="dealer-search" type="text" placeholder="Search dealer, phone, address..." class="pl-8 pr-3 py-1.5 w-56 sm:w-64 rounded-lg border border-slate-300 bg-slate-50 text-xs focus:ring-2 focus:ring-blue-500 outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto max-h-[460px] rounded-lg border border-slate-200">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead id="dealer-matrix-thead" class="bg-slate-50 text-slate-700 uppercase text-[10px] sticky top-0 z-20 border-b border-slate-200"></thead>
+                <tbody id="dealer-matrix-tbody" class="divide-y divide-slate-100"></tbody>
+                <tfoot id="dealer-matrix-tfoot" class="bg-slate-100 font-bold text-slate-900 sticky bottom-0 z-10 border-t-2 border-slate-300"></tfoot>
+              </table>
+            </div>
+            <p id="dealer-table-meta" class="mt-2 text-[11px] text-slate-500"></p>
+          </div>
+
+          <!-- Top 10 Dealers Chart -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+            <div class="mb-4">
+              <h3 class="text-sm font-bold text-slate-900">Top 10 Dealers by Quantity (MT)</h3>
+              <p class="text-xs text-slate-500">Ranked by total volume in the current filter selection</p>
+            </div>
+            <div class="relative h-72 w-full">
+              <canvas id="chart-top-dealers"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== PAGE 4: DISTRICT & CHANNEL DRILL-DOWN ========== -->
+        <div id="tab-districts" class="tab-panel space-y-6">
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+            <!-- Rashmi vs Panther Grouped Column -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+              <div class="mb-4">
+                <h3 class="text-sm font-bold text-slate-900">Rashmi vs Panther Sales by District</h3>
+                <p class="text-xs text-slate-500">Grouped comparison (MT)</p>
+              </div>
+              <div class="relative h-80 w-full">
+                <canvas id="chart-district-grouped"></canvas>
+              </div>
+            </div>
+
+            <!-- Retail vs Project vs RPJ 100% Stacked Bar -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Retail vs Project vs RPJ Split by District</h3>
+                  <p class="text-xs text-slate-500">Percentage share across channels</p>
+                </div>
+              </div>
+              <div class="relative h-80 w-full">
+                <canvas id="chart-district-channel"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- District & Channel Summary Table -->
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">District &amp; Channel Summary Table</h3>
+                <p class="text-xs text-slate-500">Click any column header to sort</p>
+              </div>
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+                <input id="district-search" type="text" placeholder="Filter district..." class="pl-8 pr-3 py-1.5 w-48 rounded-lg border border-slate-300 bg-slate-50 text-xs focus:ring-2 focus:ring-blue-500 outline-none" />
+              </div>
+            </div>
+            <div class="overflow-x-auto rounded-lg border border-slate-200">
+              <table class="w-full text-xs text-left">
+                <thead id="district-table-thead" class="bg-slate-100 text-slate-700 uppercase text-[10px] border-b border-slate-200 cursor-pointer select-none">
+                  <tr>
+                    <th data-sort="district" class="py-3 px-3 font-bold">District ⇅</th>
+                    <th data-sort="retail" class="py-3 px-2 text-right font-bold">Retail Qty ⇅</th>
+                    <th data-sort="project" class="py-3 px-2 text-right font-bold">Project Qty ⇅</th>
+                    <th data-sort="rpj" class="py-3 px-2 text-right font-bold">RPJ Qty ⇅</th>
+                    <th data-sort="rashmi" class="py-3 px-2 text-right font-bold text-blue-700">Rashmi ⇅</th>
+                    <th data-sort="panther" class="py-3 px-2 text-right font-bold text-orange-600">Panther ⇅</th>
+                    <th data-sort="others" class="py-3 px-2 text-right font-bold text-teal-700">Others ⇅</th>
+                    <th data-sort="total" class="py-3 px-2 text-right font-bold">Total Qty ⇅</th>
+                    <th data-sort="share" class="py-3 px-3 text-right font-bold">% Share ⇅</th>
+                  </tr>
+                </thead>
+                <tbody id="district-table-tbody" class="divide-y divide-slate-100"></tbody>
+                <tfoot id="district-table-tfoot" class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300"></tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== EDIT TARGETS MODAL ==================== -->
+  <div id="targets-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Edit Monthly Team Targets (MT)</h3>
+          <p class="text-xs text-slate-500">Changes are saved in your browser and included when you Export JSON.</p>
+        </div>
+        <button id="btn-close-targets-modal" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-5 flex-1">
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">ASM / RSM Summary Targets</h4>
+          <div id="modal-asm-rsm-inputs" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+        <div class="border-t border-slate-200 pt-4">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">ASO / SSO Individual Targets</h4>
+          <div id="modal-aso-inputs" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+      <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2">
+        <button id="btn-cancel-targets" class="px-4 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-200 transition-colors">Cancel</button>
+        <button id="btn-save-targets" class="px-4 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition-colors shadow-sm">Save Targets</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. CONSTANTS, HIERARCHY MAPPING & DEFAULT TARGETS
+    // =========================================================================
+    const LS_DATA_KEY = 'kallatra_sales_data_v1';
+    const LS_TARGETS_KEY = 'kallatra_sales_targets_v1';
+
+    const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    // Default hierarchy mapping & December targets
+    const DEFAULT_ASO_CONFIG = {
+      'Abdul Fathah': { label: 'Abdul Fathah (KSD)', target: 200, asm: 'Rashid (ASM-KNR, KSD)', rsm: 'Gigi (RSM-North)' },
+      'Mithul':       { label: 'Mithul (KNR)',       target: 250, asm: 'Rashid (ASM-KNR, KSD)', rsm: 'Gigi (RSM-North)' },
+      'Wayanad':      { label: 'Wayanad',            target: 100, asm: 'Unni (ASM-CLT, WYD)',   rsm: 'Gigi (RSM-North)' },
+      'Sachin':       { label: 'Sachin (CLT)',       target: 200, asm: 'Unni (ASM-CLT, WYD)',   rsm: 'Gigi (RSM-North)' },
+      'Malappuram':   { label: 'Malappuram',         target: 250, asm: 'Ameer (ASM)',           rsm: 'Gigi (RSM-North)' },
+      'Jibin':        { label: 'Jibin (PKD)',        target: 200, asm: 'None',                  rsm: 'Gigi (RSM-North)' },
+      'Amal':         { label: 'Amal (TCR)',         target: 200, asm: 'None',                  rsm: 'Gigi (RSM-North)' },
+      'Sajil Jude':   { label: 'Sajil Jude (EKM)',   target: 250, asm: 'None',                  rsm: 'Judeson (RSM-South)' },
+      'Vishnu':       { label: 'Vishnu (IDK)',       target: 150, asm: 'None',                  rsm: 'Judeson (RSM-South)' },
+      'Nahas':        { label: 'Nahas (KTM, PTA)',   target: 200, asm: 'None',                  rsm: 'Judeson (RSM-South)' },
+      'Saifudeen':    { label: 'Saifudeen (ALP, PTA)', target: 200, asm: 'None',                rsm: 'Judeson (RSM-South)' },
+      'Ashiq':        { label: 'Ashiq (KLM, PTA)',   target: 150, asm: 'None',                  rsm: 'Judeson (RSM-South)' },
+      'Gigi':         { label: 'Gigi',               target: 0,   asm: 'None',                  rsm: 'Gigi (RSM-North)' },
+      'Judeson':      { label: 'Judeson',            target: 0,   asm: 'None',                  rsm: 'Judeson (RSM-South)' },
+      'Direct':       { label: 'Direct (All Kerala)', target: 750, asm: 'None',                 rsm: 'Direct' }
+    };
+
+    const DEFAULT_ASM_RSM_TARGETS = {
+      'Gigi (RSM-North)':     1400,
+      'Judeson (RSM-South)':  950,
+      'Ameer (ASM)':          250,
+      'Unni (ASM-CLT, WYD)':  0,
+      'Rashid (ASM-KNR, KSD)': 0
+    };
+
+    function cloneDefaultTargets() {
+      return {
+        aso: JSON.parse(JSON.stringify(DEFAULT_ASO_CONFIG)),
+        asmRsm: JSON.parse(JSON.stringify(DEFAULT_ASM_RSM_TARGETS))
+      };
+    }
+
+    // Application State
+    let state = {
+      rawRecords: [],
+      targets: cloneDefaultTargets(),
+      dataSource: 'sample', // 'json-repo' | 'uploaded' | 'local' | 'sample'
+      activeTab: 'overview',
+      filters: {
+        months: new Set(), // empty = All months
+        product: 'ALL',
+        rsm: 'ALL',
+        asm: 'ALL',
+        aso: 'ALL',
+        district: 'ALL',
+        channel: 'ALL'
+      },
+      targetsMonth: '2026-12',
+      dealerFilter: 'ALL',
+      dealerSearch: '',
+      dealerSort: { key: 'total', dir: 'desc' },
+      districtSearch: '',
+      districtSort: { key: 'total', dir: 'desc' }
+    };
+
+    // Chart.js instances map for clean destruction/update
+    const charts = {};
+
+    // =========================================================================
+    // 2. NORMALIZATION & PARSING HELPERS
+    // =========================================================================
+    function normalizeProduct(raw) {
+      const s = String(raw || '').trim().toLowerCase();
+      if (s.includes('rashmi')) return 'Rashmi';
+      if (s.includes('panther')) return 'Panther';
+      return 'Others';
+    }
+
+    function normalizeChannel(raw) {
+      const s = String(raw || '').trim().toUpperCase();
+      if (s === 'RP' || s.includes('RETAIL')) return 'Retail';
+      if (s === 'PJ' || s.includes('PROJECT')) return 'Project';
+      if (s === 'RPJ') return 'RPJ';
+      return 'Retail';
+    }
+
+    function normalizeDistrict(raw) {
+      let s = String(raw || '').trim();
+      if (!s) return 'Unknown';
+      const lower = s.toLowerCase();
+      if (lower.includes('calicut') || lower.includes('kozhikode') || lower === 'clt') return 'Kozhikode';
+      if (lower.includes('kasaragod') || lower.includes('kasargod') || lower === 'ksd') return 'Kasaragod';
+      if (lower.includes('kannur') || lower === 'knr') return 'Kannur';
+      if (lower.includes('wayanad') || lower === 'wyd') return 'Wayanad';
+      if (lower.includes('malappuram') || lower === 'mlp') return 'Malappuram';
+      if (lower.includes('palakkad') || lower === 'pkd') return 'Palakkad';
+      if (lower.includes('thrissur') || lower === 'tcr') return 'Thrissur';
+      if (lower.includes('ernakulam') || lower.includes('kochi') || lower === 'ekm') return 'Ernakulam';
+      if (lower.includes('idukki') || lower === 'idk') return 'Idukki';
+      if (lower.includes('kottayam') || lower === 'ktm') return 'Kottayam';
+      if (lower.includes('alappuzha') || lower === 'alp') return 'Alappuzha';
+      if (lower.includes('pathanamthitta') || lower === 'pta') return 'Pathanamthitta';
+      if (lower.includes('kollam') || lower === 'klm') return 'Kollam';
+      if (lower.includes('trivandrum') || lower.includes('thiruvananthapuram') || lower === 'tvm') return 'Thiruvananthapuram';
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    }
+
+    function normalizeAso(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return 'Direct';
+      const l = s.toLowerCase();
+      if (l.includes('abdul') || l.includes('fathah')) return 'Abdul Fathah';
+      if (l.includes('mithul')) return 'Mithul';
+      if (l.includes('wayanad')) return 'Wayanad';
+      if (l.includes('sachin')) return 'Sachin';
+      if (l.includes('malappuram')) return 'Malappuram';
+      if (l.includes('jibin')) return 'Jibin';
+      if (l.includes('amal') || l.includes('thrissur')) return 'Amal';
+      if (l.includes('sajil')) return 'Sajil Jude';
+      if (l.includes('vishnu')) return 'Vishnu';
+      if (l.includes('nahas')) return 'Nahas';
+      if (l.includes('saif')) return 'Saifudeen';
+      if (l.includes('ashiq')) return 'Ashiq';
+      if (l.includes('gigi')) return 'Gigi';
+      if (l.includes('judeson')) return 'Judeson';
+      if (l.includes('direct')) return 'Direct';
+      return s;
+    }
+
+    function getHierarchyForAso(asoKey) {
+      const cfg = state.targets.aso[asoKey];
+      if (cfg) return { label: cfg.label || asoKey, asm: cfg.asm || 'None', rsm: cfg.rsm || 'Direct', target: Number(cfg.target) || 0 };
+      return { label: asoKey, asm: 'None', rsm: 'Direct', target: 0 };
+    }
+
+    // Parse Excel serial date, JS Date, or date string into 'YYYY-MM-DD'
+    function parseExcelDate(val) {
+      if (val === null || val === undefined || val === '') return null;
+      if (val instanceof Date && !isNaN(val.getTime())) {
+        return val.toISOString().slice(0, 10);
+      }
+      if (typeof val === 'number' && val > 20000 && val < 80000) {
+        // Excel serial date (Windows 1900 epoch)
+        const utcDays = Math.floor(val - 25569);
+        const dateObj = new Date(utcDays * 86400 * 1000);
+        if (!isNaN(dateObj.getTime())) return dateObj.toISOString().slice(0, 10);
+      }
+      const str = String(val).trim();
+      // Handle DD-MM-YYYY or DD/MM/YYYY
+      const dmy = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+      if (dmy) {
+        let day = parseInt(dmy[1], 10);
+        let mon = parseInt(dmy[2], 10);
+        let yr = parseInt(dmy[3], 10);
+        if (yr < 100) yr += 2000;
+        if (mon > 12 && day <= 12) { const tmp = day; day = mon; mon = tmp; }
+        return `${yr}-${String(mon).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      }
+      const parsed = new Date(str);
+      if (!isNaN(parsed.getTime())) {
+        return parsed.toISOString().slice(0, 10);
+      }
+      return null;
+    }
+
+    function formatMonthLabel(ym) {
+      if (!ym || !ym.includes('-')) return ym;
+      const [y, m] = ym.split('-');
+      const mIdx = parseInt(m, 10) - 1;
+      return `${MONTH_NAMES[mIdx] || m} ${y.slice(-2)}`;
+    }
+
+    function formatShortMonth(ym) {
+      if (!ym || !ym.includes('-')) return ym;
+      const m = parseInt(ym.split('-')[1], 10) - 1;
+      return MONTH_NAMES[m] || ym;
+    }
+
+    function fmt(num) {
+      const n = Number(num) || 0;
+      return n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-900 text-emerald-50 border-emerald-700',
+        error: 'bg-red-900 text-red-50 border-red-700',
+        info: 'bg-slate-900 text-slate-50 border-slate-700',
+        warning: 'bg-amber-900 text-amber-50 border-amber-700'
+      };
+      el.className = `toast-item px-4 py-3 rounded-xl border shadow-lg text-xs font-medium flex items-center gap-2 ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.2s'; setTimeout(() => el.remove(), 220); }, 3500);
+    }
+
+    // =========================================================================
+    // 3. SAMPLE DATA GENERATOR (Matches FY 26-27 Structure & Dec Screenshot)
+    // =========================================================================
+    function generateSampleData() {
+      const dealersByDistrict = {
+        'Kasaragod': ['Coastal Steels KSD', 'Bekal Build Mart', 'Nileshwar Hardware'],
+        'Kannur': ['Malabar Agencies KNR', 'Thalassery Traders', 'Payyanur Cements'],
+        'Wayanad': ['Kalpetta Buildtech', 'Sulthan Bathery Steels'],
+        'Kozhikode': ['Calicut Metal House', 'Nadakkavu Hardwares', 'Feroke Traders'],
+        'Malappuram': ['Star Agencies MLP', 'Tirur Steels & Cements', 'Perinthalmanna Mart'],
+        'Palakkad': ['Palakkad Build Solutions', 'Ottapalam Steels', 'Chittur Traders'],
+        'Thrissur': ['Royal Hardwares TCR', 'Chalakudy Buildtech', 'Guruvayur Steels'],
+        'Ernakulam': ['Kochi Infra Supplies', 'Aluva Steels', 'Perumbavoor Mart'],
+        'Idukki': ['Thodupuzha Metals', 'Munnar Hardware'],
+        'Kottayam': ['Kottayam Build Mart', 'Pala Steels'],
+        'Alappuzha': ['Vembanad Traders', 'Kayamkulam Steels'],
+        'Kollam': ['Kollam Port Steels', 'Karunagappally Mart']
+      };
+
+      const asoDistrict = {
+        'Abdul Fathah': 'Kasaragod',
+        'Mithul': 'Kannur',
+        'Wayanad': 'Wayanad',
+        'Sachin': 'Kozhikode',
+        'Malappuram': 'Malappuram',
+        'Jibin': 'Palakkad',
+        'Amal': 'Thrissur',
+        'Sajil Jude': 'Ernakulam',
+        'Vishnu': 'Idukki',
+        'Nahas': 'Kottayam',
+        'Saifudeen': 'Alappuzha',
+        'Ashiq': 'Kollam',
+        'Direct': 'Ernakulam',
+        'Judeson': 'Kottayam'
+      };
+
+      const records = [];
+      // Deterministic pseudo-random helper
+      let seed = 42;
+      const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+      // Exact December figures matching user's screenshot
+      const decTargets = [
+        { aso: 'Abdul Fathah', r: 57.39, p: 24.19, o: 0 },
+        { aso: 'Mithul',       r: 61.44, p: 74.75, o: 0 },
+        { aso: 'Sachin',       r: 0,     p: 17.87, o: 0 },
+        { aso: 'Malappuram',   r: 82.59, p: 77.89, o: 0 },
+        { aso: 'Jibin',        r: 67.20, p: 16.53, o: 0 },
+        { aso: 'Amal',         r: 126.55, p: 10.04, o: 0 },
+        { aso: 'Sajil Jude',   r: 32.60, p: 29.15, o: 24.98 },
+        { aso: 'Vishnu',       r: 2.92,  p: 26.08, o: 0 },
+        { aso: 'Saifudeen',    r: 15.08, p: 18.40, o: 0 },
+        { aso: 'Ashiq',        r: 26.67, p: 5.33,  o: 0 },
+        { aso: 'Judeson',      r: 56.19, p: 0,     o: 0 },
+        { aso: 'Direct',       r: 360.13, p: 353.52, o: 3.02 }
+      ];
+
+      // Historical months Apr 2026 - Nov 2026
+      const months = ['2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'];
+      months.forEach((ym) => {
+        Object.keys(asoDistrict).forEach((aso) => {
+          const dist = asoDistrict[aso];
+          const dealers = dealersByDistrict[dist];
+          dealers.forEach((dealer, dIdx) => {
+            // Simulate some dormant months
+            if (rand() < 0.22) return;
+            const ch = dIdx % 3 === 0 ? 'Project' : (dIdx % 3 === 1 ? 'RPJ' : 'Retail');
+            const rQty = +(10 + rand() * (aso === 'Direct' ? 95 : 32)).toFixed(2);
+            const pQty = +(8 + rand() * (aso === 'Direct' ? 85 : 26)).toFixed(2);
+            const day = String(1 + Math.floor(rand() * 26)).padStart(2, '0');
+            records.push({
+              date: `${ym}-${day}`, month: ym, dealer, address: `${dist}, Kerala`,
+              salesPerson: aso, product: 'Rashmi', rawProduct: 'Rashmi', qty: rQty,
+              district: dist, channel: ch
+            });
+            records.push({
+              date: `${ym}-${day}`, month: ym, dealer, address: `${dist}, Kerala`,
+              salesPerson: aso, product: 'Panther', rawProduct: 'Panther', qty: pQty,
+              district: dist, channel: ch
+            });
+            if (rand() < 0.15) {
+              records.push({
+                date: `${ym}-${day}`, month: ym, dealer, address: `${dist}, Kerala`,
+                salesPerson: aso, product: 'Others', rawProduct: 'JSW', qty: +(3 + rand() * 12).toFixed(2),
+                district: dist, channel: 'Retail'
+              });
+            }
+          });
+        });
+      });
+
+      // Insert December exact figures split across dealers
+      decTargets.forEach((row) => {
+        const dist = asoDistrict[row.aso] || 'Ernakulam';
+        const dealers = dealersByDistrict[dist] || ['Kerala Traders'];
+        if (row.r > 0) {
+          records.push({
+            date: '2026-12-18', month: '2026-12', dealer: dealers[0], address: `${dist}, Kerala`,
+            salesPerson: row.aso, product: 'Rashmi', rawProduct: 'Rashmi', qty: row.r,
+            district: dist, channel: 'Retail'
+          });
+        }
+        if (row.p > 0) {
+          records.push({
+            date: '2026-12-19', month: '2026-12', dealer: dealers[1 % dealers.length], address: `${dist}, Kerala`,
+            salesPerson: row.aso, product: 'Panther', rawProduct: 'Panther', qty: row.p,
+            district: dist, channel: 'Project'
+          });
+        }
+        if (row.o > 0) {
+          records.push({
+            date: '2026-12-20', month: '2026-12', dealer: dealers[dealers.length - 1], address: `${dist}, Kerala`,
+            salesPerson: row.aso, product: 'Others', rawProduct: 'Suryadev', qty: row.o,
+            district: dist, channel: 'RPJ'
+          });
+        }
+      });
+
+      return records;
+    }
+
+    // =========================================================================
+    // 4. DATA LOADING, EXCEL PARSING, JSON EXPORT/IMPORT
+    // =========================================================================
+    function setDataSourceBadge(source) {
+      state.dataSource = source;
+      const badge = document.getElementById('data-source-badge');
+      const text = document.getElementById('data-source-text');
+      const banner = document.getElementById('sample-banner');
+
+      if (source === 'json-repo') {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Live Shared JSON</span>`;
+        banner.classList.add('hidden');
+      } else if (source === 'uploaded') {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-blue-500"></span><span>Uploaded Live Data</span>`;
+        banner.classList.add('hidden');
+      } else if (source === 'local') {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-indigo-500"></span><span>Saved Browser Data</span>`;
+        banner.classList.add('hidden');
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>Sample Preview Data</span>`;
+        banner.classList.remove('hidden');
+      }
+    }
+
+    function saveToLocalStorage() {
+      try {
+        localStorage.setItem(LS_DATA_KEY, JSON.stringify(state.rawRecords));
+        localStorage.setItem(LS_TARGETS_KEY, JSON.stringify(state.targets));
+      } catch (e) {
+        console.warn('Could not save to localStorage (quota exceeded or blocked).', e);
+      }
+    }
+
+    async function initializeData() {
+      // 1. Try auto-loading shared sales_data.json from GitHub Pages repo
+      try {
+        const res = await fetch(`./sales_data.json?v=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const payload = await res.json();
+          if (payload && Array.isArray(payload.records) && payload.records.length > 0) {
+            state.rawRecords = payload.records;
+            if (payload.targets && payload.targets.aso) state.targets = payload.targets;
+            setDataSourceBadge('json-repo');
+            afterDataLoaded();
+            showToast(`Loaded ${state.rawRecords.length} records from shared sales_data.json`, 'success');
+            return;
+          }
+        }
+      } catch (_) {
+        // Silently ignore if sales_data.json does not exist
+      }
+
+      // 2. Fallback to localStorage
+      try {
+        const savedData = localStorage.getItem(LS_DATA_KEY);
+        const savedTargets = localStorage.getItem(LS_TARGETS_KEY);
+        if (savedTargets) state.targets = JSON.parse(savedTargets);
+        if (savedData) {
+          const parsed = JSON.parse(savedData);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            state.rawRecords = parsed;
+            setDataSourceBadge('local');
+            afterDataLoaded();
+            return;
+          }
+        }
+      } catch (_) {}
+
+      // 3. Fallback to built-in sample preview data
+      state.rawRecords = generateSampleData();
+      setDataSourceBadge('sample');
+      afterDataLoaded();
+    }
+
+    function handleExcelUpload(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array', cellDates: false });
+          const firstSheet = workbook.SheetNames[0];
+          const rows = XLSX.utils.sheet_to_json(workbook.Sheets[firstSheet], { defval: '' });
+
+          const parsedRecords = [];
+          rows.forEach((row) => {
+            // Flexible column header lookup
+            const findVal = (...keys) => {
+              for (const k of Object.keys(row)) {
+                const norm = k.trim().toLowerCase().replace(/\s+/g, '');
+                if (keys.some((target) => norm === target.toLowerCase().replace(/\s+/g, ''))) {
+                  return row[k];
+                }
+              }
+              return '';
+            };
+
+            const rawDate = findVal('Date', 'InvDate', 'VoucherDate');
+            const dateStr = parseExcelDate(rawDate);
+            if (!dateStr) return;
+
+            const qty = parseFloat(String(findVal('Quantity', 'Qty', 'TotalQty', 'MT')).replace(/,/g, ''));
+            if (isNaN(qty) || qty === 0) return;
+
+            const rawProd = String(findVal('Product', 'Item', 'Brand', 'ItemName')).trim();
+            const rawChannel = String(findVal('RP/RPJ/PJ', 'Channel', 'Type', 'RP_RPJ_PJ')).trim();
+            const rawAso = String(findVal('Sales Person', 'SalesPerson', 'ASO', 'SSO', 'Executive')).trim();
+            const rawDistrict = String(findVal('District', 'Dist', 'Area')).trim();
+            const dealer = String(findVal('Particulars', 'Dealer', 'PartyName', 'Customer')).trim() || 'Unknown Dealer';
+            const address = String(findVal('Buyer Address', 'Address', 'Location', 'Phone')).trim();
+
+            parsedRecords.push({
+              date: dateStr,
+              month: dateStr.slice(0, 7),
+              dealer,
+              address,
+              salesPerson: normalizeAso(rawAso),
+              product: normalizeProduct(rawProd),
+              rawProduct: rawProd || 'Others',
+              qty: +qty.toFixed(2),
+              district: normalizeDistrict(rawDistrict),
+              channel: normalizeChannel(rawChannel)
+            });
+          });
+
+          if (parsedRecords.length === 0) {
+            showToast('No valid sales rows found. Check column names (Date, Particulars, Sales Person, Product, Quantity, District, RP/RPJ/PJ).', 'error');
+            return;
+          }
+
+          state.rawRecords = parsedRecords;
+          state.filters.months.clear();
+          saveToLocalStorage();
+          setDataSourceBadge('uploaded');
+          afterDataLoaded();
+          showToast(`Imported ${parsedRecords.length} rows from "${file.name}"`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Error parsing Excel file. Please upload a valid .xlsx file.', 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function exportJsonFile() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        app: 'Kallatra Core LLP — Panther & Rashmi Sales Dashboard',
+        targets: state.targets,
+        records: state.rawRecords
+      };
+      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'sales_data.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Downloaded sales_data.json! Commit it to your GitHub repo to share live data.', 'success');
+    }
+
+    function handleJsonUpload(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const payload = JSON.parse(e.target.result);
+          const recs = Array.isArray(payload) ? payload : payload.records;
+          if (!Array.isArray(recs) || recs.length === 0) {
+            showToast('Invalid JSON format. Expected { records: [...], targets: {...} }', 'error');
+            return;
+          }
+          state.rawRecords = recs;
+          if (payload.targets && payload.targets.aso) state.targets = payload.targets;
+          state.filters.months.clear();
+          saveToLocalStorage();
+          setDataSourceBadge('uploaded');
+          afterDataLoaded();
+          showToast(`Loaded ${recs.length} records from "${file.name}"`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Failed to parse JSON file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 5. FILTERING & SLICER POPULATION
+    // =========================================================================
+    function getAllMonths() {
+      return Array.from(new Set(state.rawRecords.map((r) => r.month))).sort();
+    }
+
+    function getFilteredRecords(ignoreMonths = false) {
+      const f = state.filters;
+      return state.rawRecords.filter((r) => {
+        if (!ignoreMonths && f.months.size > 0 && !f.months.has(r.month)) return false;
+        if (f.product !== 'ALL' && r.product !== f.product) return false;
+        if (f.channel !== 'ALL' && r.channel !== f.channel) return false;
+        if (f.district !== 'ALL' && r.district !== f.district) return false;
+        if (f.aso !== 'ALL' && r.salesPerson !== f.aso) return false;
+        const h = getHierarchyForAso(r.salesPerson);
+        if (f.rsm !== 'ALL' && h.rsm !== f.rsm) return false;
+        if (f.asm !== 'ALL' && h.asm !== f.asm) return false;
+        return true;
+      });
+    }
+
+    function populateSlicers() {
+      const months = getAllMonths();
+      if (months.length > 0 && !months.includes(state.targetsMonth)) {
+        state.targetsMonth = months[months.length - 1];
+      }
+
+      // Month pills
+      const pillContainer = document.getElementById('month-pills-container');
+      pillContainer.innerHTML = '';
+      months.forEach((ym) => {
+        const isActive = state.filters.months.has(ym);
+        const btn = document.createElement('button');
+        btn.className = `px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
+          isActive
+            ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+            : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+        }`;
+        btn.textContent = formatMonthLabel(ym);
+        btn.onclick = () => {
+          if (state.filters.months.has(ym)) state.filters.months.delete(ym);
+          else state.filters.months.add(ym);
+          updateMonthAllButton();
+          populateMonthPillsState();
+          renderAll();
+        };
+        btn.dataset.ym = ym;
+        pillContainer.appendChild(btn);
+      });
+      updateMonthAllButton();
+
+      // Targets month dropdown
+      const tmSel = document.getElementById('targets-month-select');
+      tmSel.innerHTML = months.map((ym) => `<option value="${ym}" ${ym === state.targetsMonth ? 'selected' : ''}>${formatMonthLabel(ym)}</option>`).join('');
+
+      // ASO dropdown
+      const asos = Array.from(new Set(state.rawRecords.map((r) => r.salesPerson))).sort();
+      const asoSel = document.getElementById('filter-aso');
+      const curAso = state.filters.aso;
+      asoSel.innerHTML = `<option value="ALL">All ASO / SSO</option>` + asos.map((a) => `<option value="${a}" ${a === curAso ? 'selected' : ''}>${getHierarchyForAso(a).label}</option>`).join('');
+
+      // District dropdown
+      const dists = Array.from(new Set(state.rawRecords.map((r) => r.district))).sort();
+      const distSel = document.getElementById('filter-district');
+      const curDist = state.filters.district;
+      distSel.innerHTML = `<option value="ALL">All Districts</option>` + dists.map((d) => `<option value="${d}" ${d === curDist ? 'selected' : ''}>${d}</option>`).join('');
+
+      document.getElementById('sidebar-record-count').textContent = `${state.rawRecords.length.toLocaleString()} records`;
+    }
+
+    function updateMonthAllButton() {
+      const btnAll = document.getElementById('btn-months-all');
+      const isAll = state.filters.months.size === 0;
+      btnAll.className = isAll
+        ? 'px-2.5 py-1 rounded-md text-xs font-semibold border transition-colors bg-slate-900 text-white border-slate-900'
+        : 'px-2.5 py-1 rounded-md text-xs font-medium border transition-colors bg-white text-slate-600 border-slate-200 hover:bg-slate-100';
+    }
+
+    function populateMonthPillsState() {
+      document.querySelectorAll('#month-pills-container button').forEach((btn) => {
+        const isActive = state.filters.months.has(btn.dataset.ym);
+        btn.className = `px-2.5 py-1 rounded-md text-xs font-medium border transition-colors ${
+          isActive
+            ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+            : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+        }`;
+      });
+    }
+
+    function updateFilterBadge() {
+      const f = state.filters;
+      const active = f.months.size > 0 || f.product !== 'ALL' || f.rsm !== 'ALL' || f.asm !== 'ALL' || f.aso !== 'ALL' || f.district !== 'ALL' || f.channel !== 'ALL';
+      document.getElementById('active-filter-pill').classList.toggle('hidden', !active);
+    }
+
+    function afterDataLoaded() {
+      populateSlicers();
+      renderAll();
+    }
+
+    function renderAll() {
+      updateFilterBadge();
+      const filtered = getFilteredRecords(false);
+      renderOverview(filtered);
+      renderTargetsPage();
+      renderDealerMatrix();
+      renderDistrictPage(filtered);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 6. PAGE 1: OVERVIEW
+    // =========================================================================
+    function renderOverview(records) {
+      let rashmi = 0, panther = 0, others = 0;
+      records.forEach((r) => {
+        if (r.product === 'Rashmi') rashmi += r.qty;
+        else if (r.product === 'Panther') panther += r.qty;
+        else others += r.qty;
+      });
+      const total = rashmi + panther + others;
+
+      // Calculate target based on selected months (default 1 month if single, else sum of ASO targets * selected months count)
+      const allMonths = getAllMonths();
+      const monthCount = state.filters.months.size > 0 ? state.filters.months.size : (allMonths.length || 1);
+      const baseAsoTarget = Object.values(state.targets.aso).reduce((acc, c) => acc + (Number(c.target) || 0), 0);
+      const totalTarget = state.filters.months.size === 1 ? baseAsoTarget : baseAsoTarget * monthCount;
+
+      const achPct = totalTarget > 0 ? (total / totalTarget) * 100 : 0;
+
+      document.getElementById('kpi-target-label').textContent = state.filters.months.size === 1
+        ? `Target (${formatMonthLabel([...state.filters.months][0])})`
+        : `Total Target (${monthCount} mo)`;
+      document.getElementById('kpi-target-val').textContent = fmt(totalTarget);
+      document.getElementById('kpi-total-val').textContent = fmt(total);
+      document.getElementById('kpi-ach-badge').textContent = `${achPct.toFixed(2)}%`;
+      document.getElementById('kpi-ach-bar').style.width = `${Math.min(100, achPct)}%`;
+
+      document.getElementById('kpi-rashmi-val').textContent = fmt(rashmi);
+      document.getElementById('kpi-rashmi-share').textContent = `${total > 0 ? ((rashmi / total) * 100).toFixed(2) : '0.00'}% of total sales`;
+      document.getElementById('kpi-panther-val').textContent = fmt(panther);
+      document.getElementById('kpi-panther-share').textContent = `${total > 0 ? ((panther / total) * 100).toFixed(2) : '0.00'}% of total sales`;
+
+      // Chart 1: Monthly Sales Trend (Stacked Bar)
+      const months = allMonths;
+      const mMap = {};
+      months.forEach((m) => { mMap[m] = { r: 0, p: 0, o: 0 }; });
+      getFilteredRecords(true).forEach((rec) => {
+        if (!mMap[rec.month]) mMap[rec.month] = { r: 0, p: 0, o: 0 };
+        if (rec.product === 'Rashmi') mMap[rec.month].r += rec.qty;
+        else if (rec.product === 'Panther') mMap[rec.month].p += rec.qty;
+        else mMap[rec.month].o += rec.qty;
+      });
+
+      const ctxTrend = document.getElementById('chart-monthly-trend').getContext('2d');
+      if (charts.trend) charts.trend.destroy();
+      charts.trend = new Chart(ctxTrend, {
+        type: 'bar',
+        data: {
+          labels: months.map(formatMonthLabel),
+          datasets: [
+            { label: 'Rashmi', data: months.map((m) => +mMap[m].r.toFixed(2)), backgroundColor: '#2563eb', borderRadius: 4 },
+            { label: 'Panther', data: months.map((m) => +mMap[m].p.toFixed(2)), backgroundColor: '#f97316', borderRadius: 4 },
+            { label: 'Others', data: months.map((m) => +mMap[m].o.toFixed(2)), backgroundColor: '#0d9488', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } } },
+          scales: {
+            x: { stacked: true, grid: { display: false } },
+            y: { stacked: true, beginAtZero: true, grid: { color: '#f1f5f9' } }
+          }
+        }
+      });
+
+      // Chart 2: Channel Split Donut
+      let chRetail = 0, chProject = 0, chRpj = 0;
+      records.forEach((r) => {
+        if (r.channel === 'Project') chProject += r.qty;
+        else if (r.channel === 'RPJ') chRpj += r.qty;
+        else chRetail += r.qty;
+      });
+
+      const ctxDonut = document.getElementById('chart-channel-donut').getContext('2d');
+      if (charts.donut) charts.donut.destroy();
+      charts.donut = new Chart(ctxDonut, {
+        type: 'doughnut',
+        data: {
+          labels: ['Retail (RP)', 'Project (PJ)', 'RPJ'],
+          datasets: [{
+            data: [+chRetail.toFixed(2), +chProject.toFixed(2), +chRpj.toFixed(2)],
+            backgroundColor: ['#2563eb', '#0f172a', '#0d9488'],
+            borderWidth: 2, borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: '65%',
+          plugins: {
+            legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } },
+            tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${fmt(ctx.raw)} MT` } }
+          }
+        }
+      });
+
+      // Chart 3: Sales by District Horizontal Stacked
+      const dMap = {};
+      records.forEach((r) => {
+        if (!dMap[r.district]) dMap[r.district] = { r: 0, p: 0, o: 0, total: 0 };
+        if (r.product === 'Rashmi') dMap[r.district].r += r.qty;
+        else if (r.product === 'Panther') dMap[r.district].p += r.qty;
+        else dMap[r.district].o += r.qty;
+        dMap[r.district].total += r.qty;
+      });
+      const sortedDists = Object.entries(dMap).sort((a, b) => b[1].total - a[1].total).slice(0, 10);
+
+      const ctxOvDist = document.getElementById('chart-overview-district').getContext('2d');
+      if (charts.ovDist) charts.ovDist.destroy();
+      charts.ovDist = new Chart(ctxOvDist, {
+        type: 'bar',
+        data: {
+          labels: sortedDists.map((x) => x[0]),
+          datasets: [
+            { label: 'Rashmi', data: sortedDists.map((x) => +x[1].r.toFixed(2)), backgroundColor: '#2563eb', borderRadius: 3 },
+            { label: 'Panther', data: sortedDists.map((x) => +x[1].p.toFixed(2)), backgroundColor: '#f97316', borderRadius: 3 },
+            { label: 'Others', data: sortedDists.map((x) => +x[1].o.toFixed(2)), backgroundColor: '#0d9488', borderRadius: 3 }
+          ]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } } },
+          scales: {
+            x: { stacked: true, beginAtZero: true, grid: { color: '#f1f5f9' } },
+            y: { stacked: true, grid: { display: false } }
+          }
+        }
+      });
+
+      // Table: Top Performers (ASO/SSO)
+      const aMap = {};
+      records.forEach((r) => { aMap[r.salesPerson] = (aMap[r.salesPerson] || 0) + r.qty; });
+      const topAsos = Object.entries(aMap).sort((a, b) => b[1] - a[1]).slice(0, 7);
+      const tpBody = document.getElementById('overview-top-performers');
+      tpBody.innerHTML = topAsos.map(([aso, qty]) => {
+        const h = getHierarchyForAso(aso);
+        const tgt = h.target * (state.filters.months.size === 1 ? 1 : monthCount);
+        const pct = tgt > 0 ? ((qty / tgt) * 100).toFixed(2) + '%' : '—';
+        return `<tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-2 font-medium text-slate-800">${h.label}</td>
+          <td class="py-2.5 px-2 text-right tabular-nums text-slate-500">${tgt > 0 ? fmt(tgt) : '—'}</td>
+          <td class="py-2.5 px-2 text-right tabular-nums font-bold text-slate-900">${fmt(qty)}</td>
+          <td class="py-2.5 px-2 text-right tabular-nums font-semibold text-blue-600">${pct}</td>
+        </tr>`;
+      }).join('') || `<tr><td colspan="4" class="py-6 text-center text-slate-400">No data</td></tr>`;
+    }
+
+    // =========================================================================
+    // 7. PAGE 2: TARGETS & TEAM
+    // =========================================================================
+    function renderTargetsPage() {
+      const m = state.targetsMonth;
+      const monthRecs = state.rawRecords.filter((r) => r.month === m);
+
+      // Aggregate per ASO
+      const asoAgg = {};
+      Object.keys(state.targets.aso).forEach((k) => {
+        asoAgg[k] = { key: k, label: state.targets.aso[k].label, target: Number(state.targets.aso[k].target) || 0, r: 0, p: 0, o: 0, total: 0 };
+      });
+      monthRecs.forEach((rec) => {
+        const k = rec.salesPerson;
+        if (!asoAgg[k]) asoAgg[k] = { key: k, label: k, target: 0, r: 0, p: 0, o: 0, total: 0 };
+        if (rec.product === 'Rashmi') asoAgg[k].r += rec.qty;
+        else if (rec.product === 'Panther') asoAgg[k].p += rec.qty;
+        else asoAgg[k].o += rec.qty;
+        asoAgg[k].total += rec.qty;
+      });
+
+      // Render ASO/SSO Performance Table
+      let sumT = 0, sumR = 0, sumP = 0, sumO = 0, sumTot = 0;
+      const tbody = document.getElementById('aso-performance-tbody');
+      const rows = Object.values(asoAgg);
+      tbody.innerHTML = rows.map((row) => {
+        sumT += row.target; sumR += row.r; sumP += row.p; sumO += row.o; sumTot += row.total;
+        const pct = row.target > 0 ? (row.total / row.target) * 100 : null;
+        let barColor = 'bg-slate-300', badgeColor = 'text-slate-500';
+        if (pct !== null) {
+          if (pct >= 60) { barColor = 'bg-emerald-500'; badgeColor = 'text-emerald-700'; }
+          else if (pct >= 30) { barColor = 'bg-amber-500'; badgeColor = 'text-amber-700'; }
+          else { barColor = 'bg-red-500'; badgeColor = 'text-red-700'; }
+        }
+        return `<tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-medium text-slate-900 whitespace-nowrap">${row.label}</td>
+          <td class="py-2.5 px-2 text-right tabular-nums text-slate-600">${row.target > 0 ? row.target : '—'}</td>
+          <td class="py-2.5 px-2 text-right tabular-nums text-blue-700">${row.r > 0 ? fmt(row.r) : '—'}</td>
+          <td class="py-2.5 px-2 text-right tabular-nums text-orange-600">${row.p > 0 ? fmt(row.p) : '—'}</td>
+          <td class="py-2.5 px-2 text-right tabular-nums text-teal-700">${row.o > 0 ? fmt(row.o) : '—'}</td>
+          <td class="py-2.5 px-2 text-right tabular-nums font-bold text-slate-900">${fmt(row.total)}</td>
+          <td class="py-2.5 px-3 text-right">
+            ${pct !== null ? `
+              <div class="flex items-center justify-end gap-1.5">
+                <span class="tabular-nums font-bold text-[11px] ${badgeColor}">${pct.toFixed(2)}%</span>
+              </div>
+              <div class="w-full bg-slate-100 rounded-full h-1.5 mt-1 overflow-hidden">
+                <div class="${barColor} h-full rounded-full" style="width:${Math.min(100, pct)}%"></div>
+              </div>
+            ` : `<span class="text-slate-400">—</span>`}
+          </td>
+        </tr>`;
+      }).join('');
+
+      const totalPct = sumT > 0 ? (sumTot / sumT) * 100 : 0;
+      document.getElementById('aso-performance-tfoot').innerHTML = `<tr>
+        <td class="py-3 px-3">Total (${formatMonthLabel(m)})</td>
+        <td class="py-3 px-2 text-right tabular-nums">${sumT}</td>
+        <td class="py-3 px-2 text-right tabular-nums text-blue-700">${fmt(sumR)}</td>
+        <td class="py-3 px-2 text-right tabular-nums text-orange-600">${fmt(sumP)}</td>
+        <td class="py-3 px-2 text-right tabular-nums text-teal-700">${fmt(sumO)}</td>
+        <td class="py-3 px-2 text-right tabular-nums">${fmt(sumTot)}</td>
+        <td class="py-3 px-3 text-right tabular-nums">${totalPct.toFixed(2)}%</td>
+      </tr>`;
+
+      // Render ASM & RSM Performance Cards
+      const groups = [
+        { name: 'Gigi (RSM-North)', members: ['Abdul Fathah', 'Mithul', 'Wayanad', 'Sachin', 'Malappuram', 'Jibin', 'Amal', 'Gigi'] },
+        { name: 'Judeson (RSM-South)', members: ['Sajil Jude', 'Vishnu', 'Nahas', 'Saifudeen', 'Ashiq', 'Judeson'] },
+        { name: 'Ameer (ASM)', members: ['Malappuram'] },
+        { name: 'Unni (ASM-CLT, WYD)', members: ['Sachin', 'Wayanad'] },
+        { name: 'Rashid (ASM-KNR, KSD)', members: ['Mithul', 'Abdul Fathah'] }
+      ];
+
+      const container = document.getElementById('asm-rsm-cards');
+      container.innerHTML = groups.map((g) => {
+        let r = 0, p = 0, o = 0, total = 0;
+        g.members.forEach((mem) => {
+          const item = asoAgg[mem];
+          if (item) { r += item.r; p += item.p; o += item.o; total += item.total; }
+        });
+        const target = Number(state.targets.asmRsm[g.name]) || 0;
+        const pct = target > 0 ? (total / target) * 100 : null;
+        const barColor = pct === null ? 'bg-blue-500' : (pct >= 60 ? 'bg-emerald-500' : (pct >= 30 ? 'bg-amber-500' : 'bg-red-500'));
+        const badgeStyle = pct === null ? 'bg-slate-100 text-slate-600' : (pct >= 60 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : (pct >= 30 ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-red-50 text-red-700 border border-red-200'));
+
+        return `<div class="p-4 rounded-xl border border-slate-200 bg-slate-50/60">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h4 class="text-sm font-bold text-slate-900">${g.name}</h4>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold tabular-nums text-slate-900">${fmt(total)}${target > 0 ? ` <span class="text-slate-400 font-normal">/ ${target}</span>` : ''}</span>
+              ${pct !== null ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${badgeStyle}">${pct.toFixed(2)}%</span>` : ''}
+            </div>
+          </div>
+          <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden mb-2.5">
+            <div class="${barColor} h-full rounded-full transition-all duration-500" style="width:${pct !== null ? Math.min(100, pct) : 40}%"></div>
+          </div>
+          <div class="flex items-center gap-4 text-[11px] text-slate-600 tabular-nums">
+            <span>Rashmi: <strong class="text-blue-700">${fmt(r)}</strong></span>
+            <span>Panther: <strong class="text-orange-600">${fmt(p)}</strong></span>
+            <span>Others: <strong class="text-teal-700">${fmt(o)}</strong></span>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 8. PAGE 3: DEALER MATRIX & ACTIVITY TRACKER
+    // =========================================================================
+    function renderDealerMatrix() {
+      const allMonths = getAllMonths();
+      const selectedMonths = state.filters.months.size > 0 ? allMonths.filter((m) => state.filters.months.has(m)) : allMonths;
+
+      // Ignore month filter first so we can identify dormant dealers active in FY overall
+      const baseRecs = getFilteredRecords(true);
+      const dealerMap = {};
+      baseRecs.forEach((r) => {
+        if (!dealerMap[r.dealer]) {
+          dealerMap[r.dealer] = { name: r.dealer, address: r.address || '', byMonth: {}, selectedTotal: 0, activeSelectedMonths: 0 };
+        }
+        dealerMap[r.dealer].byMonth[r.month] = (dealerMap[r.dealer].byMonth[r.month] || 0) + r.qty;
+        if (r.address && !dealerMap[r.dealer].address) dealerMap[r.dealer].address = r.address;
+      });
+
+      let activeCount = 0, dormantCount = 0, repeatCount = 0;
+      let maxCellVal = 0;
+      const allDealers = Object.values(dealerMap).map((d) => {
+        let selTot = 0, actM = 0;
+        selectedMonths.forEach((m) => {
+          const v = d.byMonth[m] || 0;
+          if (v > 0) { selTot += v; actM++; if (v > maxCellVal) maxCellVal = v; }
+        });
+        d.selectedTotal = selTot;
+        d.activeSelectedMonths = actM;
+        if (selTot > 0) activeCount++;
+        else dormantCount++;
+        if (actM >= 2) repeatCount++;
+        return d;
+      });
+
+      document.getElementById('kpi-dealers-active').textContent = activeCount;
+      document.getElementById('kpi-dealers-dormant').textContent = dormantCount;
+      document.getElementById('kpi-dealers-repeat').textContent = repeatCount;
+
+      // Apply search + toggle filter
+      const q = state.dealerSearch.trim().toLowerCase();
+      let filteredDealers = allDealers.filter((d) => {
+        if (state.dealerFilter === 'ACTIVE' && d.selectedTotal <= 0) return false;
+        if (state.dealerFilter === 'DORMANT' && d.selectedTotal > 0) return false;
+        if (state.dealerFilter === 'REPEAT' && d.activeSelectedMonths < 2) return false;
+        if (q && !d.name.toLowerCase().includes(q) && !d.address.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      // Sort
+      filteredDealers.sort((a, b) => {
+        if (state.dealerSort.key === 'name') {
+          return state.dealerSort.dir === 'asc' ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name);
+        }
+        return state.dealerSort.dir === 'asc' ? a.selectedTotal - b.selectedTotal : b.selectedTotal - a.selectedTotal;
+      });
+
+      // Build table header
+      document.getElementById('dealer-matrix-thead').innerHTML = `<tr>
+        <th class="sticky-col py-3 px-3 font-bold min-w-[190px] cursor-pointer hover:text-blue-600" onclick="toggleDealerSort('name')">Dealer Name ⇅</th>
+        ${selectedMonths.map((m) => `<th class="py-3 px-2 text-center font-bold whitespace-nowrap">${formatShortMonth(m)}</th>`).join('')}
+        <th class="py-3 px-3 text-right font-bold cursor-pointer hover:text-blue-600 whitespace-nowrap" onclick="toggleDealerSort('total')">Total (MT) ⇅</th>
+      </tr>`;
+
+      // Month column totals
+      const colTotals = {};
+      selectedMonths.forEach((m) => { colTotals[m] = 0; });
+      let grandTotal = 0;
+
+      // Limit DOM rendering slightly for huge files (first 250 dealers)
+      const displayDealers = filteredDealers.slice(0, 250);
+      document.getElementById('dealer-matrix-tbody').innerHTML = displayDealers.map((d) => {
+        grandTotal += d.selectedTotal;
+        const cells = selectedMonths.map((m) => {
+          const val = d.byMonth[m] || 0;
+          colTotals[m] += val;
+          if (val <= 0) return `<td class="py-2 px-2 text-center text-slate-300 hm-cell">—</td>`;
+          const ratio = maxCellVal > 0 ? Math.min(1, val / maxCellVal) : 0.2;
+          const alpha = (0.12 + ratio * 0.78).toFixed(2);
+          const textCls = ratio > 0.52 ? 'text-white font-semibold' : 'text-slate-800';
+          return `<td class="py-2 px-2 text-center tabular-nums text-[11px] hm-cell ${textCls}" style="background-color: rgba(37, 99, 235, ${alpha})">${fmt(val)}</td>`;
+        }).join('');
+
+        return `<tr class="hover:bg-slate-50/80">
+          <td class="sticky-col py-2 px-3 font-medium text-slate-900 whitespace-nowrap">
+            <div>${d.name}</div>
+            ${d.address ? `<div class="text-[10px] text-slate-400 truncate max-w-[180px]">${d.address}</div>` : ''}
+          </td>
+          ${cells}
+          <td class="py-2 px-3 text-right tabular-nums font-bold text-slate-900 whitespace-nowrap">${fmt(d.selectedTotal)}</td>
+        </tr>`;
+      }).join('') || `<tr><td colspan="${selectedMonths.length + 2}" class="py-8 text-center text-slate-400">No dealers match the current filters.</td></tr>`;
+
+      document.getElementById('dealer-matrix-tfoot').innerHTML = `<tr>
+        <td class="sticky-col py-2.5 px-3">Total (${displayDealers.length} shown)</td>
+        ${selectedMonths.map((m) => `<td class="py-2.5 px-2 text-center tabular-nums text-[11px]">${fmt(colTotals[m])}</td>`).join('')}
+        <td class="py-2.5 px-3 text-right tabular-nums">${fmt(grandTotal)}</td>
+      </tr>`;
+
+      document.getElementById('dealer-table-meta').textContent = filteredDealers.length > 250
+        ? `Showing top 250 of ${filteredDealers.length} matching dealers. Use search or filters to narrow down.`
+        : `Showing ${filteredDealers.length} dealers.`;
+
+      // Top 10 Dealers Horizontal Bar Chart
+      const top10 = [...filteredDealers].sort((a, b) => b.selectedTotal - a.selectedTotal).slice(0, 10);
+      const ctxTopD = document.getElementById('chart-top-dealers').getContext('2d');
+      if (charts.topDealers) charts.topDealers.destroy();
+      charts.topDealers = new Chart(ctxTopD, {
+        type: 'bar',
+        data: {
+          labels: top10.map((d) => d.name),
+          datasets: [{
+            label: 'Total MT',
+            data: top10.map((d) => +d.selectedTotal.toFixed(2)),
+            backgroundColor: '#1e3a8a',
+            borderRadius: 4
+          }]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+            y: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    window.toggleDealerSort = function(key) {
+      if (state.dealerSort.key === key) {
+        state.dealerSort.dir = state.dealerSort.dir === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.dealerSort.key = key;
+        state.dealerSort.dir = key === 'name' ? 'asc' : 'desc';
+      }
+      renderDealerMatrix();
+    };
+
+    // =========================================================================
+    // 9. PAGE 4: DISTRICT & CHANNEL DRILL-DOWN
+    // =========================================================================
+    function renderDistrictPage(records) {
+      const dMap = {};
+      let grandTotal = 0;
+      records.forEach((r) => {
+        if (!dMap[r.district]) {
+          dMap[r.district] = { district: r.district, retail: 0, project: 0, rpj: 0, rashmi: 0, panther: 0, others: 0, total: 0 };
+        }
+        const d = dMap[r.district];
+        if (r.channel === 'Project') d.project += r.qty;
+        else if (r.channel === 'RPJ') d.rpj += r.qty;
+        else d.retail += r.qty;
+        if (r.product === 'Rashmi') d.rashmi += r.qty;
+        else if (r.product === 'Panther') d.panther += r.qty;
+        else d.others += r.qty;
+        d.total += r.qty;
+        grandTotal += r.qty;
+      });
+
+      const q = state.districtSearch.trim().toLowerCase();
+      let rows = Object.values(dMap).map((d) => ({ ...d, share: grandTotal > 0 ? (d.total / grandTotal) * 100 : 0 }));
+      if (q) rows = rows.filter((d) => d.district.toLowerCase().includes(q));
+
+      const { key, dir } = state.districtSort;
+      rows.sort((a, b) => {
+        if (key === 'district') return dir === 'asc' ? a.district.localeCompare(b.district) : b.district.localeCompare(a.district);
+        return dir === 'asc' ? a[key] - b[key] : b[key] - a[key];
+      });
+
+      // Chart 1: Grouped Column Rashmi vs Panther
+      const ctxGrp = document.getElementById('chart-district-grouped').getContext('2d');
+      if (charts.distGrouped) charts.distGrouped.destroy();
+      charts.distGrouped = new Chart(ctxGrp, {
+        type: 'bar',
+        data: {
+          labels: rows.map((r) => r.district),
+          datasets: [
+            { label: 'Rashmi', data: rows.map((r) => +r.rashmi.toFixed(2)), backgroundColor: '#2563eb', borderRadius: 3 },
+            { label: 'Panther', data: rows.map((r) => +r.panther.toFixed(2)), backgroundColor: '#f97316', borderRadius: 3 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } } },
+          scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: '#f1f5f9' } } }
+        }
+      });
+
+      // Chart 2: 100% Stacked Channel Split
+      const ctxCh = document.getElementById('chart-district-channel').getContext('2d');
+      if (charts.distChannel) charts.distChannel.destroy();
+      charts.distChannel = new Chart(ctxCh, {
+        type: 'bar',
+        data: {
+          labels: rows.map((r) => r.district),
+          datasets: [
+            { label: 'Retail %', data: rows.map((r) => r.total > 0 ? +((r.retail / r.total) * 100).toFixed(1) : 0), backgroundColor: '#0f172a', borderRadius: 2 },
+            { label: 'Project %', data: rows.map((r) => r.total > 0 ? +((r.project / r.total) * 100).toFixed(1) : 0), backgroundColor: '#2563eb', borderRadius: 2 },
+            { label: 'RPJ %', data: rows.map((r) => r.total > 0 ? +((r.rpj / r.total) * 100).toFixed(1) : 0), backgroundColor: '#0d9488', borderRadius: 2 }
+          ]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8, font: { size: 11 } } },
+            tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${ctx.raw}%` } }
+          },
+          scales: {
+            x: { stacked: true, max: 100, grid: { color: '#f1f5f9' }, ticks: { callback: (v) => v + '%' } },
+            y: { stacked: true, grid: { display: false } }
+          }
+        }
+      });
+
+      // Render Summary Table
+      let sRet = 0, sProj = 0, sRpj = 0, sR = 0, sP = 0, sO = 0, sTot = 0;
+      document.getElementById('district-table-tbody').innerHTML = rows.map((r) => {
+        sRet += r.retail; sProj += r.project; sRpj += r.rpj; sR += r.rashmi; sP += r.panther; sO += r.others; sTot += r.total;
+        return `<tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 font-semibold text-slate-900">${r.district}</td>
+          <td class="py-2.5 px-2 text-right tabular-nums">${fmt(r.retail)}</td>
+          <td class="py-2.5 px-2 text-right tabular-nums">${fmt(r.project)}</td>
+          <td class="py-2.5 px-2 text-right tabular-nums">${fmt(r.rpj)}</td>
+          <td class="py-2.5 px-2 text-right tabular-nums text-blue-700 font-medium">${fmt(r.rashmi)}</td>
+          <td class="py-2.5 px-2 text-right tabular-nums text-orange-600 font-medium">${fmt(r.panther)}</td>
+          <td class="py-2.5 px-2 text-right tabular-nums text-teal-700 font-medium">${fmt(r.others)}</td>
+          <td class="py-2.5 px-2 text-right tabular-nums font-bold text-slate-900">${fmt(r.total)}</td>
+          <td class="py-2.5 px-3 text-right tabular-nums font-semibold text-slate-700">${r.share.toFixed(2)}%</td>
+        </tr>`;
+      }).join('') || `<tr><td colspan="9" class="py-8 text-center text-slate-400">No district records found.</td></tr>`;
+
+      document.getElementById('district-table-tfoot').innerHTML = `<tr>
+        <td class="py-3 px-3">Total (All Kerala)</td>
+        <td class="py-3 px-2 text-right tabular-nums">${fmt(sRet)}</td>
+        <td class="py-3 px-2 text-right tabular-nums">${fmt(sProj)}</td>
+        <td class="py-3 px-2 text-right tabular-nums">${fmt(sRpj)}</td>
+        <td class="py-3 px-2 text-right tabular-nums text-blue-700">${fmt(sR)}</td>
+        <td class="py-3 px-2 text-right tabular-nums text-orange-600">${fmt(sP)}</td>
+        <td class="py-3 px-2 text-right tabular-nums text-teal-700">${fmt(sO)}</td>
+        <td class="py-3 px-2 text-right tabular-nums">${fmt(sTot)}</td>
+        <td class="py-3 px-3 text-right tabular-nums">100.00%</td>
+      </tr>`;
+    }
+
+    // =========================================================================
+    // 10. UI NAVIGATION, MODALS & EVENT LISTENERS
+    // =========================================================================
+    const TAB_META = {
+      overview:  { title: 'Sales Performance Overview (FY 26-27)', subtitle: 'Executive analytics • Units in MT • Blue: Rashmi, Orange: Panther, Teal: Others' },
+      targets:   { title: 'Targets & Team Performance', subtitle: 'ASM / RSM & ASO / SSO Target vs Achievement breakdown' },
+      dealers:   { title: 'Dealer Matrix & Activity Tracker', subtitle: 'Month-by-month heatmap to track Active, Dormant & Repeat dealers' },
+      districts: { title: 'District & Channel Drill-Down', subtitle: 'Product mix & Retail vs Project vs RPJ analysis across Kerala' }
+    };
+
+    window.switchTab = function(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.className = isActive
+          ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors bg-blue-600/20 text-blue-400 border border-blue-500/30'
+          : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors text-slate-300 hover:bg-slate-800 hover:text-white border border-transparent';
+      });
+
+      document.getElementById('page-title').textContent = TAB_META[tabName].title;
+      document.getElementById('page-subtitle').textContent = TAB_META[tabName].subtitle;
+      toggleMobileSidebar(false);
+    };
+
+    window.toggleMobileSidebar = function(open) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+      }
+    };
+
+    function openTargetsModal() {
+      const asmContainer = document.getElementById('modal-asm-rsm-inputs');
+      asmContainer.innerHTML = Object.entries(state.targets.asmRsm).map(([name, val]) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-slate-200 bg-slate-50">
+          <label class="text-xs font-medium text-slate-700 truncate">${name}</label>
+          <input type="number" step="1" data-asm-key="${name}" value="${val}" class="w-24 px-2 py-1 rounded border border-slate-300 bg-white text-xs text-right font-semibold tabular-nums focus:ring-2 focus:ring-blue-500 outline-none" />
+        </div>
+      `).join('');
+
+      const asoContainer = document.getElementById('modal-aso-inputs');
+      asoContainer.innerHTML = Object.entries(state.targets.aso).map(([key, cfg]) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-slate-200 bg-slate-50">
+          <label class="text-xs font-medium text-slate-700 truncate">${cfg.label}</label>
+          <input type="number" step="1" data-aso-key="${key}" value="${cfg.target}" class="w-24 px-2 py-1 rounded border border-slate-300 bg-white text-xs text-right font-semibold tabular-nums focus:ring-2 focus:ring-blue-500 outline-none" />
+        </div>
+      `).join('');
+
+      const modal = document.getElementById('targets-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTargetsModal() {
+      const modal = document.getElementById('targets-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function bindEvents() {
+      // Sidebar nav clicks
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // File uploads & JSON export
+      document.getElementById('excel-upload').addEventListener('change', (e) => {
+        handleExcelUpload(e.target.files[0]);
+        e.target.value = '';
+      });
+      document.getElementById('json-upload').addEventListener('change', (e) => {
+        handleJsonUpload(e.target.files[0]);
+        e.target.value = '';
+      });
+      document.getElementById('btn-export-json').addEventListener('click', exportJsonFile);
+
+      document.getElementById('btn-reset-sample').addEventListener('click', () => {
+        localStorage.removeItem(LS_DATA_KEY);
+        localStorage.removeItem(LS_TARGETS_KEY);
+        state.targets = cloneDefaultTargets();
+        state.rawRecords = generateSampleData();
+        state.filters.months.clear();
+        setDataSourceBadge('sample');
+        afterDataLoaded();
+        showToast('Reset to built-in sample preview data.', 'info');
+      });
+
+      // Global Slicers
+      const bindSelect = (id, key) => {
+        document.getElementById(id).addEventListener('change', (e) => {
+          state.filters[key] = e.target.value;
+          renderAll();
+        });
+      };
+      bindSelect('filter-product', 'product');
+      bindSelect('filter-rsm', 'rsm');
+      bindSelect('filter-asm', 'asm');
+      bindSelect('filter-aso', 'aso');
+      bindSelect('filter-district', 'district');
+      bindSelect('filter-channel', 'channel');
+
+      document.getElementById('btn-months-all').addEventListener('click', () => {
+        state.filters.months.clear();
+        updateMonthAllButton();
+        populateMonthPillsState();
+        renderAll();
+      });
+
+      document.getElementById('btn-clear-filters').addEventListener('click', () => {
+        state.filters = { months: new Set(), product: 'ALL', rsm: 'ALL', asm: 'ALL', aso: 'ALL', district: 'ALL', channel: 'ALL' };
+        ['filter-product', 'filter-rsm', 'filter-asm', 'filter-aso', 'filter-district', 'filter-channel'].forEach((id) => {
+          document.getElementById(id).value = 'ALL';
+        });
+        updateMonthAllButton();
+        populateMonthPillsState();
+        renderAll();
+      });
+
+      // Targets month selector & modal
+      document.getElementById('targets-month-select').addEventListener('change', (e) => {
+        state.targetsMonth = e.target.value;
+        renderTargetsPage();
+      });
+      document.getElementById('btn-open-targets-modal').addEventListener('click', openTargetsModal);
+      document.getElementById('btn-close-targets-modal').addEventListener('click', closeTargetsModal);
+      document.getElementById('btn-cancel-targets').addEventListener('click', closeTargetsModal);
+      document.getElementById('btn-save-targets').addEventListener('click', () => {
+        document.querySelectorAll('[data-asm-key]').forEach((inp) => {
+          state.targets.asmRsm[inp.dataset.asmKey] = parseFloat(inp.value) || 0;
+        });
+        document.querySelectorAll('[data-aso-key]').forEach((inp) => {
+          const k = inp.dataset.asoKey;
+          if (state.targets.aso[k]) state.targets.aso[k].target = parseFloat(inp.value) || 0;
+        });
+        saveToLocalStorage();
+        closeTargetsModal();
+        renderAll();
+        showToast('Targets updated and saved!', 'success');
+      });
+
+      // Dealer Matrix filter buttons & search
+      document.querySelectorAll('.dealer-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.dealerFilter = btn.dataset.dealerFilter;
+          document.querySelectorAll('.dealer-filter-btn').forEach((b) => {
+            b.className = b === btn
+              ? 'dealer-filter-btn px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm'
+              : 'dealer-filter-btn px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900';
+          });
+          renderDealerMatrix();
+        });
+      });
+      document.getElementById('dealer-search').addEventListener('input', (e) => {
+        state.dealerSearch = e.target.value;
+        renderDealerMatrix();
+      });
+
+      // District search & column sort
+      document.getElementById('district-search').addEventListener('input', (e) => {
+        state.districtSearch = e.target.value;
+        renderDistrictPage(getFilteredRecords(false));
+      });
+      document.querySelectorAll('#district-table-thead th[data-sort]').forEach((th) => {
+        th.addEventListener('click', () => {
+          const k = th.dataset.sort;
+          if (state.districtSort.key === k) state.districtSort.dir = state.districtSort.dir === 'asc' ? 'desc' : 'asc';
+          else { state.districtSort.key = k; state.districtSort.dir = k === 'district' ? 'asc' : 'desc'; }
+          renderDistrictPage(getFilteredRecords(false));
+        });
+      });
+    }
+
+    // Boot application
+    document.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      if (window.lucide) lucide.createIcons();
+      initializeData();
+    });
+  </script>
+</body>
+</html>
