@@ -41,9 +41,6 @@
     .table-scroll::-webkit-scrollbar { height: 7px; width: 7px; }
     .table-scroll::-webkit-scrollbar-track { background: #F1F5F9; border-radius: 999px; }
     .table-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
-    .filter-scroll::-webkit-scrollbar { height: 5px; }
-    .filter-scroll::-webkit-scrollbar-track { background: #F1F5F9; }
-    .filter-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
     .heatmap-cell { font-variant-numeric: tabular-nums; }
   </style>
 </head>
@@ -133,56 +130,89 @@
           </div>
         </div>
 
-        <!-- Global Filter Bar (District removed, Multi-Select Month added) -->
+        <!-- Global Filter Bar (ALL Multi-Select Checkbox Dropdowns) -->
         <div class="px-4 sm:px-6 py-2.5 bg-slate-50/90 border-t border-slate-200/80 flex items-center gap-4 overflow-visible flex-wrap">
-          <!-- Channel Dropdown (with RP + RPJ option) -->
-          <div class="flex items-center gap-1.5 shrink-0">
+
+          <!-- Channel Multi-Select -->
+          <div class="relative flex items-center gap-1.5 shrink-0" data-filter-wrapper="channel">
             <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Channel:</label>
-            <select id="filterChannel" onchange="onChannelDropdownChange()" class="text-xs border border-slate-300 rounded-md px-2.5 py-1 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-rashmi/30">
-              <option value="ALL">All Channels</option>
-              <option value="RP_RPJ">RP + RPJ (Retail &amp; Dealer Proj.)</option>
-              <option value="Retail">Retail (RP)</option>
-              <option value="RPJ">RPJ</option>
-              <option value="Project">Project</option>
-            </select>
-          </div>
-
-          <div class="h-4 w-px bg-slate-300 shrink-0 hidden sm:block"></div>
-
-          <!-- Multi-Select Month Dropdown (Shift + Click supported) -->
-          <div class="relative flex items-center gap-1.5 shrink-0" id="monthFilterWrapper">
-            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Month:</label>
-            <button type="button" onclick="toggleMonthMenu(event)" id="monthDropdownBtn" class="text-xs border border-slate-300 rounded-md px-2.5 py-1 bg-white text-slate-700 flex items-center gap-2 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-rashmi/30 min-w-[130px] justify-between">
-              <span id="monthDropdownLabel" class="truncate">All Months</span>
+            <button type="button" onclick="toggleFilterMenu(event, 'channel')" class="text-xs border border-slate-300 rounded-md px-2.5 py-1 bg-white text-slate-700 flex items-center gap-2 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-rashmi/30 min-w-[135px] justify-between">
+              <span id="label-channel" class="truncate">All Channels</span>
               <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
             </button>
-            <div id="monthDropdownMenu" class="hidden absolute top-full left-0 mt-1 w-56 bg-white border border-slate-200 rounded-lg shadow-lg z-50 p-2 space-y-1">
+            <div id="menu-channel" class="filter-menu hidden absolute top-full left-0 mt-1 w-56 bg-white border border-slate-200 rounded-lg shadow-xl z-50 p-2 space-y-1">
               <div class="flex items-center justify-between px-2 py-1 border-b border-slate-100">
-                <button type="button" onclick="selectAllMonths(true)" class="text-[11px] font-semibold text-rashmi hover:underline">Select All</button>
-                <span class="text-[10px] text-slate-400">Shift+Click range</span>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="setFilterAll('channel', true)" class="text-[11px] font-semibold text-rashmi hover:underline">Select All</button>
+                  <span class="text-slate-300">|</span>
+                  <button type="button" onclick="setFilterAll('channel', false)" class="text-[11px] font-semibold text-slate-500 hover:text-slate-800 hover:underline">Clear</button>
+                </div>
+                <span class="text-[10px] text-slate-400">Shift+Click</span>
               </div>
-              <div id="monthCheckboxList" class="max-h-56 overflow-y-auto table-scroll space-y-0.5 pt-1"></div>
+              <div id="list-channel" class="max-h-56 overflow-y-auto table-scroll space-y-0.5 pt-1"></div>
             </div>
           </div>
 
-          <!-- Product Slicer -->
-          <div class="flex items-center gap-1.5 shrink-0">
-            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Product:</label>
-            <select id="filterProduct" onchange="applyFilters()" class="text-xs border border-slate-300 rounded-md px-2.5 py-1 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-rashmi/30">
-              <option value="ALL">All Products</option>
-              <option value="Rashmi">Rashmi</option>
-              <option value="Panther">Panther</option>
-              <option value="Others">Others</option>
-            </select>
+          <!-- Month Multi-Select -->
+          <div class="relative flex items-center gap-1.5 shrink-0" data-filter-wrapper="month">
+            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Month:</label>
+            <button type="button" onclick="toggleFilterMenu(event, 'month')" class="text-xs border border-slate-300 rounded-md px-2.5 py-1 bg-white text-slate-700 flex items-center gap-2 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-rashmi/30 min-w-[130px] justify-between">
+              <span id="label-month" class="truncate">All Months</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+            </button>
+            <div id="menu-month" class="filter-menu hidden absolute top-full left-0 mt-1 w-56 bg-white border border-slate-200 rounded-lg shadow-xl z-50 p-2 space-y-1">
+              <div class="flex items-center justify-between px-2 py-1 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="setFilterAll('month', true)" class="text-[11px] font-semibold text-rashmi hover:underline">Select All</button>
+                  <span class="text-slate-300">|</span>
+                  <button type="button" onclick="setFilterAll('month', false)" class="text-[11px] font-semibold text-slate-500 hover:text-slate-800 hover:underline">Clear</button>
+                </div>
+                <span class="text-[10px] text-slate-400">Shift+Click</span>
+              </div>
+              <div id="list-month" class="max-h-56 overflow-y-auto table-scroll space-y-0.5 pt-1"></div>
+            </div>
           </div>
 
-          <!-- Sales Person Slicer -->
-          <div class="flex items-center gap-1.5 shrink-0">
-            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">ASO/SSO:</label>
-            <select id="filterSalesPerson" onchange="applyFilters()" class="text-xs border border-slate-300 rounded-md px-2.5 py-1 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-rashmi/30">
-              <option value="ALL">All Team</option>
-            </select>
+          <!-- Product Multi-Select -->
+          <div class="relative flex items-center gap-1.5 shrink-0" data-filter-wrapper="product">
+            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Product:</label>
+            <button type="button" onclick="toggleFilterMenu(event, 'product')" class="text-xs border border-slate-300 rounded-md px-2.5 py-1 bg-white text-slate-700 flex items-center gap-2 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-rashmi/30 min-w-[125px] justify-between">
+              <span id="label-product" class="truncate">All Products</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+            </button>
+            <div id="menu-product" class="filter-menu hidden absolute top-full left-0 mt-1 w-52 bg-white border border-slate-200 rounded-lg shadow-xl z-50 p-2 space-y-1">
+              <div class="flex items-center justify-between px-2 py-1 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="setFilterAll('product', true)" class="text-[11px] font-semibold text-rashmi hover:underline">Select All</button>
+                  <span class="text-slate-300">|</span>
+                  <button type="button" onclick="setFilterAll('product', false)" class="text-[11px] font-semibold text-slate-500 hover:text-slate-800 hover:underline">Clear</button>
+                </div>
+                <span class="text-[10px] text-slate-400">Shift+Click</span>
+              </div>
+              <div id="list-product" class="max-h-56 overflow-y-auto table-scroll space-y-0.5 pt-1"></div>
+            </div>
           </div>
+
+          <!-- ASO/SSO Multi-Select -->
+          <div class="relative flex items-center gap-1.5 shrink-0" data-filter-wrapper="salesPerson">
+            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">ASO/SSO:</label>
+            <button type="button" onclick="toggleFilterMenu(event, 'salesPerson')" class="text-xs border border-slate-300 rounded-md px-2.5 py-1 bg-white text-slate-700 flex items-center gap-2 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-rashmi/30 min-w-[130px] justify-between">
+              <span id="label-salesPerson" class="truncate">All Team</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+            </button>
+            <div id="menu-salesPerson" class="filter-menu hidden absolute top-full left-0 mt-1 w-60 bg-white border border-slate-200 rounded-lg shadow-xl z-50 p-2 space-y-1">
+              <div class="flex items-center justify-between px-2 py-1 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="setFilterAll('salesPerson', true)" class="text-[11px] font-semibold text-rashmi hover:underline">Select All</button>
+                  <span class="text-slate-300">|</span>
+                  <button type="button" onclick="setFilterAll('salesPerson', false)" class="text-[11px] font-semibold text-slate-500 hover:text-slate-800 hover:underline">Clear</button>
+                </div>
+                <span class="text-[10px] text-slate-400">Shift+Click</span>
+              </div>
+              <div id="list-salesPerson" class="max-h-56 overflow-y-auto table-scroll space-y-0.5 pt-1"></div>
+            </div>
+          </div>
+
         </div>
       </header>
 
@@ -251,7 +281,6 @@
 
           <!-- Row 2: New Dealers / Project Customers & Direct vs Team Sales -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- New Dealers & New Project Customers -->
             <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div>
@@ -278,7 +307,6 @@
               </div>
             </div>
 
-            <!-- Direct vs Team Sales -->
             <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col">
               <h3 class="text-sm font-bold text-slate-900 mb-1">Direct vs Team Sales</h3>
               <p class="text-[11px] text-slate-500 mb-3">Team sales = balance of Total minus Direct</p>
@@ -320,13 +348,11 @@
           </div>
 
           <div class="grid grid-cols-1 xl:grid-cols-5 gap-6">
-            <!-- ASM / RSM Cards -->
             <div class="xl:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
               <h3 class="text-sm font-bold text-slate-900 mb-4">ASM / RSM Performance</h3>
               <div id="asmRsmContainer" class="space-y-4"></div>
             </div>
 
-            <!-- ASO / SSO Table -->
             <div class="xl:col-span-3 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
               <h3 class="text-sm font-bold text-slate-900 mb-4">ASO / SSO Performance</h3>
               <div class="overflow-x-auto table-scroll">
@@ -352,7 +378,6 @@
 
         <!-- ==================== PAGE 3: DEALER MATRIX ==================== -->
         <section id="page-dealers" class="hidden space-y-6">
-          <!-- KPI Row -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
               <p id="dmKpiActiveLabel" class="text-xs font-medium text-slate-500">Active Dealers</p>
@@ -368,7 +393,6 @@
             </div>
           </div>
 
-          <!-- Heatmap Matrix Card -->
           <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -396,7 +420,6 @@
             </div>
           </div>
 
-          <!-- Top 10 Chart -->
           <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
             <h3 id="top10Title" class="text-sm font-bold text-slate-900 mb-4">Top 10 Dealers / Builders by Quantity (MT)</h3>
             <div class="h-72">
@@ -427,13 +450,23 @@
   <script>
     // ==================== STATE & DEFAULTS ====================
     let rawData = [];
-    let allAvailableMonths = [];
-    let selectedMonths = new Set(); // empty = ALL months
-    let lastClickedMonthIndex = null;
-    let selectedChannels = new Set(['Retail', 'RPJ', 'Project']);
     let currentPage = 'overview';
     let newAcctTab = 'dealers';
     let charts = {};
+
+    // Unified multi-select filter state
+    // Note: each filter holds { options: [...], selected: Set([...]), lastIdx: null, allLabel: '...', formatter: fn }
+    // When selected.size === 0 OR selected.size === options.length, filter does NOT restrict rows?
+    // To support explicit "Clear" followed by picking 1 item:
+    //   - We store actual ticked items in `selected`
+    //   - If `selected.size === 0`, the UI shows ALL unchecked and the dashboard treats it as 0 rows matched
+    //     (or "None selected" on the button) — so Clear All genuinely unchecks everything!
+    const filters = {
+      channel: { options: ['Retail', 'RPJ', 'Project'], selected: new Set(['Retail', 'RPJ', 'Project']), lastIdx: null, allLabel: 'All Channels', noneLabel: 'None (0)', format: v => v === 'Retail' ? 'Retail (RP)' : v === 'Project' ? 'Project (PJ)' : v },
+      month: { options: [], selected: new Set(), lastIdx: null, allLabel: 'All Months', noneLabel: 'None (0)', format: formatMonth },
+      product: { options: ['Rashmi', 'Panther', 'Others'], selected: new Set(['Rashmi', 'Panther', 'Others']), lastIdx: null, allLabel: 'All Products', noneLabel: 'None (0)', format: v => v },
+      salesPerson: { options: [], selected: new Set(), lastIdx: null, allLabel: 'All Team', noneLabel: 'None (0)', format: v => v }
+    };
 
     const DEFAULT_TARGETS = {
       'Abdul Fathah': { label: 'Abdul Fathah (KSD)', target: 200 },
@@ -473,7 +506,6 @@
       { date: '2026-11-18', month: '2026-11', party: 'Viswas Steels', address: 'Nadathara, Thrissur', salesPerson: 'Thrissur', product: 'Rashmi', rawProduct: 'Rashmi', qty: 44.20, channel: 'RPJ' }
     ];
 
-    // Custom Chart.js plugin to draw quantities inside stacked bars & totals above bars
     const stackedBarLabelsPlugin = {
       id: 'stackedBarLabels',
       afterDatasetsDraw(chart) {
@@ -517,13 +549,9 @@
     // ==================== INIT ====================
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
-      updateChannelDropdownUI();
-      // Close month dropdown when clicking outside
       document.addEventListener('click', (e) => {
-        const wrapper = document.getElementById('monthFilterWrapper');
-        const menu = document.getElementById('monthDropdownMenu');
-        if (wrapper && menu && !wrapper.contains(e.target)) {
-          menu.classList.add('hidden');
+        if (!e.target.closest('[data-filter-wrapper]')) {
+          document.querySelectorAll('.filter-menu').forEach(m => m.classList.add('hidden'));
         }
       });
       loadInitialData();
@@ -543,7 +571,7 @@
             return;
           }
         }
-      } catch (e) { /* fallback below */ }
+      } catch (e) {}
 
       const cached = localStorage.getItem('kallatra_sales_dashboard_v2');
       if (cached) {
@@ -568,6 +596,116 @@
       populateSlicers();
       document.getElementById('recordBadge').textContent = `${rawData.length.toLocaleString()} records`;
       applyFilters();
+    }
+
+    // ==================== UNIFIED MULTI-SELECT FILTER ENGINE ====================
+    function toggleFilterMenu(e, key) {
+      e.stopPropagation();
+      const target = document.getElementById(`menu-${key}`);
+      const isHidden = target.classList.contains('hidden');
+      document.querySelectorAll('.filter-menu').forEach(m => m.classList.add('hidden'));
+      if (isHidden) target.classList.remove('hidden');
+    }
+
+    function setFilterAll(key, selectAll) {
+      const f = filters[key];
+      f.selected = selectAll ? new Set(f.options) : new Set();
+      f.lastIdx = null;
+      renderFilterList(key);
+      applyFilters();
+    }
+
+    function renderFilterList(key) {
+      const f = filters[key];
+      const list = document.getElementById(`list-${key}`);
+      if (!list) return;
+
+      list.innerHTML = f.options.map((opt, idx) => {
+        const checked = f.selected.has(opt);
+        const safeOpt = String(opt).replace(/'/g, "\\'");
+        return `
+          <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-50 cursor-pointer text-xs text-slate-700 select-none" onclick="handleFilterItemClick(event, '${key}', ${idx}, '${safeOpt}')">
+            <input type="checkbox" ${checked ? 'checked' : ''} class="rounded text-rashmi focus:ring-rashmi/30 pointer-events-none" />
+            <span class="truncate">${f.format(opt)}</span>
+          </label>
+        `;
+      }).join('');
+
+      updateFilterLabel(key);
+    }
+
+    function handleFilterItemClick(e, key, idx, value) {
+      e.preventDefault();
+      const f = filters[key];
+
+      if (e.shiftKey && f.lastIdx !== null) {
+        const start = Math.min(f.lastIdx, idx);
+        const end = Math.max(f.lastIdx, idx);
+        for (let i = start; i <= end; i++) {
+          f.selected.add(f.options[i]);
+        }
+      } else {
+        if (f.selected.has(value)) f.selected.delete(value);
+        else f.selected.add(value);
+        f.lastIdx = idx;
+      }
+
+      renderFilterList(key);
+      applyFilters();
+    }
+
+    function updateFilterLabel(key) {
+      const f = filters[key];
+      const labelEl = document.getElementById(`label-${key}`);
+      if (!labelEl) return;
+
+      if (f.selected.size === 0) {
+        labelEl.textContent = f.noneLabel;
+      } else if (f.selected.size === f.options.length && f.options.length > 0) {
+        labelEl.textContent = f.allLabel;
+      } else if (f.selected.size === 1) {
+        labelEl.textContent = f.format([...f.selected][0]);
+      } else if (key === 'channel' && f.selected.size === 2 && f.selected.has('Retail') && f.selected.has('RPJ')) {
+        labelEl.textContent = 'RP + RPJ';
+      } else {
+        labelEl.textContent = `${f.selected.size} selected`;
+      }
+    }
+
+    function populateSlicers() {
+      const months = [...new Set(rawData.map(r => r.month))].sort();
+      const sps = [...new Set(rawData.map(r => r.salesPerson))].sort();
+
+      filters.month.options = months;
+      filters.month.selected = new Set(months);
+
+      filters.salesPerson.options = sps;
+      filters.salesPerson.selected = new Set(sps);
+
+      ['channel', 'month', 'product', 'salesPerson'].forEach(renderFilterList);
+    }
+
+    function resetFilters() {
+      ['channel', 'month', 'product', 'salesPerson'].forEach(key => {
+        filters[key].selected = new Set(filters[key].options);
+        filters[key].lastIdx = null;
+        renderFilterList(key);
+      });
+      applyFilters();
+    }
+
+    function getActiveMonthsCount() {
+      return Math.max(0, filters.month.selected.size);
+    }
+
+    function getFilteredData(ignoreMonth = false) {
+      return rawData.filter(r => {
+        if (!filters.channel.selected.has(r.channel)) return false;
+        if (!ignoreMonth && !filters.month.selected.has(r.month)) return false;
+        if (!filters.product.selected.has(r.product)) return false;
+        if (!filters.salesPerson.selected.has(r.salesPerson)) return false;
+        return true;
+      });
     }
 
     // ==================== EXCEL & JSON HANDLERS ====================
@@ -680,151 +818,12 @@
       event.target.value = '';
     }
 
-    // ==================== CHANNEL & MULTI-SELECT MONTH ====================
-    function onChannelDropdownChange() {
-      const val = document.getElementById('filterChannel').value;
-      if (val === 'ALL') selectedChannels = new Set(['Retail', 'RPJ', 'Project']);
-      else if (val === 'RP_RPJ') selectedChannels = new Set(['Retail', 'RPJ']);
-      else selectedChannels = new Set([val]);
-      applyFilters();
-    }
-
-    function updateChannelDropdownUI() {
-      const el = document.getElementById('filterChannel');
-      if (!el) return;
-      const hasR = selectedChannels.has('Retail');
-      const hasRPJ = selectedChannels.has('RPJ');
-      const hasP = selectedChannels.has('Project');
-      if (hasR && hasRPJ && hasP) el.value = 'ALL';
-      else if (hasR && hasRPJ && !hasP) el.value = 'RP_RPJ';
-      else if (hasR) el.value = 'Retail';
-      else if (hasRPJ) el.value = 'RPJ';
-      else if (hasP) el.value = 'Project';
-    }
-
-    function toggleMonthMenu(e) {
-      e.stopPropagation();
-      document.getElementById('monthDropdownMenu').classList.toggle('hidden');
-    }
-
-    function renderMonthCheckboxes() {
-      const list = document.getElementById('monthCheckboxList');
-      list.innerHTML = allAvailableMonths.map((m, idx) => {
-        const checked = selectedMonths.size === 0 || selectedMonths.has(m);
-        return `
-          <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-50 cursor-pointer text-xs text-slate-700 select-none" onclick="handleMonthClick(event, ${idx}, '${m}')">
-            <input type="checkbox" ${checked ? 'checked' : ''} class="rounded text-rashmi focus:ring-rashmi/30 pointer-events-none" />
-            <span>${formatMonth(m)}</span>
-          </label>
-        `;
-      }).join('');
-      updateMonthDropdownLabel();
-    }
-
-    function handleMonthClick(e, idx, month) {
-      e.preventDefault();
-      if (selectedMonths.size === 0) {
-        selectedMonths = new Set(allAvailableMonths);
-      }
-
-      if (e.shiftKey && lastClickedMonthIndex !== null) {
-        const start = Math.min(lastClickedMonthIndex, idx);
-        const end = Math.max(lastClickedMonthIndex, idx);
-        for (let i = start; i <= end; i++) {
-          selectedMonths.add(allAvailableMonths[i]);
-        }
-      } else {
-        if (selectedMonths.has(month)) {
-          if (selectedMonths.size > 1) selectedMonths.delete(month);
-        } else {
-          selectedMonths.add(month);
-        }
-        lastClickedMonthIndex = idx;
-      }
-
-      if (selectedMonths.size === allAvailableMonths.length) {
-        selectedMonths = new Set(); // represent ALL
-      }
-      renderMonthCheckboxes();
-      applyFilters();
-    }
-
-    function selectAllMonths(apply = false) {
-      selectedMonths = new Set();
-      lastClickedMonthIndex = null;
-      renderMonthCheckboxes();
-      if (apply) applyFilters();
-    }
-
-    function updateMonthDropdownLabel() {
-      const label = document.getElementById('monthDropdownLabel');
-      if (selectedMonths.size === 0 || selectedMonths.size === allAvailableMonths.length) {
-        label.textContent = 'All Months';
-      } else {
-        const sorted = [...selectedMonths].sort();
-        if (sorted.length === 1) label.textContent = formatMonth(sorted[0]);
-        else if (sorted.length === 2) label.textContent = `${formatMonth(sorted[0])}, ${formatMonth(sorted[1])}`;
-        else label.textContent = `${sorted.length} months selected`;
-      }
-    }
-
-    function getActiveMonthsCount() {
-      if (selectedMonths.size === 0) return Math.max(1, allAvailableMonths.length);
-      return selectedMonths.size;
-    }
-
-    function isMonthSelected(m) {
-      return selectedMonths.size === 0 || selectedMonths.has(m);
-    }
-
-    // ==================== SLICERS & FILTERING ====================
-    function populateSlicers() {
-      allAvailableMonths = [...new Set(rawData.map(r => r.month))].sort();
-      // Remove any stale selected months
-      selectedMonths = new Set([...selectedMonths].filter(m => allAvailableMonths.includes(m)));
-      renderMonthCheckboxes();
-
-      const sps = [...new Set(rawData.map(r => r.salesPerson))].sort();
-      fillSelect('filterSalesPerson', sps, 'All Team');
-    }
-
-    function fillSelect(id, items, defaultLabel, formatter) {
-      const el = document.getElementById(id);
-      const prev = el.value;
-      el.innerHTML = `<option value="ALL">${defaultLabel}</option>` +
-        items.map(v => `<option value="${v}">${formatter ? formatter(v) : v}</option>`).join('');
-      if (items.includes(prev)) el.value = prev;
-    }
-
+    // ==================== HELPERS & NAVIGATION ====================
     function formatMonth(ym) {
       if (!ym || !ym.includes('-')) return ym;
       const [y, m] = ym.split('-');
       const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
       return `${names[parseInt(m, 10) - 1]} ${y.slice(2)}`;
-    }
-
-    function getFilteredData(ignoreMonth = false) {
-      const p = document.getElementById('filterProduct').value;
-      const sp = document.getElementById('filterSalesPerson').value;
-
-      return rawData.filter(r => {
-        if (!selectedChannels.has(r.channel)) return false;
-        if (!ignoreMonth && !isMonthSelected(r.month)) return false;
-        if (p !== 'ALL' && r.product !== p) return false;
-        if (sp !== 'ALL' && r.salesPerson !== sp) return false;
-        return true;
-      });
-    }
-
-    function resetFilters() {
-      selectedChannels = new Set(['Retail', 'RPJ', 'Project']);
-      selectedMonths = new Set();
-      lastClickedMonthIndex = null;
-      document.getElementById('filterProduct').value = 'ALL';
-      document.getElementById('filterSalesPerson').value = 'ALL';
-      updateChannelDropdownUI();
-      renderMonthCheckboxes();
-      applyFilters();
     }
 
     function applyFilters() {
@@ -833,7 +832,6 @@
       else if (currentPage === 'dealers') renderDealerMatrix();
     }
 
-    // ==================== NAVIGATION ====================
     function switchPage(page) {
       currentPage = page;
       document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
@@ -886,7 +884,6 @@
       let total = 0, rashmi = 0, panther = 0, others = 0;
       const distinctDealers = new Set();
       const distinctProjects = new Set();
-
       let directTotal = 0, directR = 0, directP = 0, directO = 0;
 
       rows.forEach(r => {
@@ -911,7 +908,7 @@
       const achPct = periodTarget > 0 ? (total / periodTarget) * 100 : 0;
 
       document.getElementById('kpiTotal').textContent = fmt(total);
-      document.getElementById('kpiAchievementPct').textContent = `${achPct.toFixed(1)}% of ${periodTarget.toLocaleString()} MT target`;
+      document.getElementById('kpiAchievementPct').textContent = periodTarget > 0 ? `${achPct.toFixed(1)}% of ${periodTarget.toLocaleString()} MT target` : '0.0% of target';
       document.getElementById('kpiRashmi').textContent = fmt(rashmi);
       document.getElementById('kpiRashmiShare').textContent = `${total ? ((rashmi / total) * 100).toFixed(1) : '0.0'}% share`;
       document.getElementById('kpiPanther').textContent = fmt(panther);
@@ -921,7 +918,7 @@
       document.getElementById('kpiDistinctDealers').textContent = distinctDealers.size.toLocaleString();
       document.getElementById('kpiProjectCustomers').textContent = distinctProjects.size.toLocaleString();
 
-      // Monthly Trend (stacked bar with data labels & fixed bar thickness)
+      // Monthly Trend
       const byMonth = {};
       rows.forEach(r => {
         if (!byMonth[r.month]) byMonth[r.month] = { Rashmi: 0, Panther: 0, Others: 0 };
@@ -950,16 +947,12 @@
           },
           plugins: {
             legend: { display: false },
-            tooltip: {
-              callbacks: {
-                label: ctx => `${ctx.dataset.label}: ${fmt(ctx.raw)} MT`
-              }
-            }
+            tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${fmt(ctx.raw)} MT` } }
           }
         }
       });
 
-      // Channel Split Donut (MT & %)
+      // Channel Split Donut
       const chMap = { Retail: 0, RPJ: 0, Project: 0 };
       rows.forEach(r => { chMap[r.channel] = (chMap[r.channel] || 0) + r.qty; });
       const chTotal = chMap.Retail + chMap.RPJ + chMap.Project;
@@ -1009,7 +1002,6 @@
         `;
       }).join('');
 
-      // New Dealers & New Project Customers
       renderNewAccountsTable();
 
       // Direct vs Team Sales
@@ -1075,7 +1067,6 @@
     }
 
     function renderNewAccountsTable() {
-      // Find each party's earliest invoice date across the entire FY dataset
       const firstDateDealer = {};
       const firstDateProject = {};
       rawData.forEach(r => {
@@ -1086,25 +1077,22 @@
         }
       });
 
-      const spFilter = document.getElementById('filterSalesPerson').value;
-      const pFilter = document.getElementById('filterProduct').value;
-
       const newDealers = {};
       const newProjects = {};
       rawData.forEach(r => {
-        if (!isMonthSelected(r.month)) return;
-        if (spFilter !== 'ALL' && r.salesPerson !== spFilter) return;
-        if (pFilter !== 'ALL' && r.product !== pFilter) return;
+        if (!filters.month.selected.has(r.month)) return;
+        if (!filters.product.selected.has(r.product)) return;
+        if (!filters.salesPerson.selected.has(r.salesPerson)) return;
 
         if (r.channel === 'Retail' || r.channel === 'RPJ') {
           const fd = firstDateDealer[r.party];
-          if (fd && isMonthSelected(fd.slice(0, 7))) {
+          if (fd && filters.month.selected.has(fd.slice(0, 7))) {
             if (!newDealers[r.party]) newDealers[r.party] = { party: r.party, firstDate: fd, salesPerson: r.salesPerson, qty: 0 };
             newDealers[r.party].qty += r.qty;
           }
         } else if (r.channel === 'Project') {
           const fd = firstDateProject[r.party];
-          if (fd && isMonthSelected(fd.slice(0, 7))) {
+          if (fd && filters.month.selected.has(fd.slice(0, 7))) {
             if (!newProjects[r.party]) newProjects[r.party] = { party: r.party, firstDate: fd, salesPerson: r.salesPerson, qty: 0 };
             newProjects[r.party].qty += r.qty;
           }
@@ -1249,9 +1237,9 @@
 
     // ==================== PAGE 3: DEALER / BUILDER MATRIX ====================
     function getDynamicEntityLabels() {
-      const hasR = selectedChannels.has('Retail');
-      const hasRPJ = selectedChannels.has('RPJ');
-      const hasP = selectedChannels.has('Project');
+      const hasR = filters.channel.selected.has('Retail');
+      const hasRPJ = filters.channel.selected.has('RPJ');
+      const hasP = filters.channel.selected.has('Project');
 
       if (hasP && !hasR && !hasRPJ) {
         return {
@@ -1293,9 +1281,10 @@
 
       const statusFilter = document.getElementById('dealerStatusFilter').value;
       const search = document.getElementById('dealerSearch').value.trim().toLowerCase();
+      const allMonths = filters.month.options;
 
       const baseRows = getFilteredData(true);
-      const activeRows = baseRows.filter(r => isMonthSelected(r.month));
+      const activeRows = baseRows.filter(r => filters.month.selected.has(r.month));
 
       const matrix = {};
       baseRows.forEach(r => {
@@ -1333,7 +1322,7 @@
       document.getElementById('dealerMatrixHead').innerHTML = `
         <tr>
           <th class="py-2.5 px-3 text-left font-semibold sticky left-0 bg-slate-100 min-w-[210px]">${labels.col}</th>
-          ${allAvailableMonths.map(m => `<th class="py-2.5 px-2 text-right font-semibold whitespace-nowrap">${formatMonth(m)}</th>`).join('')}
+          ${allMonths.map(m => `<th class="py-2.5 px-2 text-right font-semibold whitespace-nowrap">${formatMonth(m)}</th>`).join('')}
           <th class="py-2.5 px-3 text-right font-bold text-slate-900 whitespace-nowrap">Total (Sel.)</th>
         </tr>
       `;
@@ -1341,7 +1330,7 @@
       document.getElementById('dealerMatrixBody').innerHTML = filtered.slice(0, 200).map(e => `
         <tr class="hover:bg-slate-50">
           <td class="py-2 px-3 font-medium text-slate-800 sticky left-0 bg-white border-r border-slate-100">${e.party}</td>
-          ${allAvailableMonths.map(m => {
+          ${allMonths.map(m => {
             const v = e.months[m] || 0;
             if (!v) return `<td class="py-2 px-2 text-right text-slate-300">-</td>`;
             const alpha = Math.min(0.85, 0.10 + (v / maxCell) * 0.75);
