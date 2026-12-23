@@ -133,8 +133,8 @@
           </div>
         </div>
 
-        <!-- Global Filter Bar (Clean Dropdowns, Scrollable) -->
-        <div class="px-4 sm:px-6 py-2.5 bg-slate-50/90 border-t border-slate-200/80 flex items-center gap-4 overflow-x-auto flex-nowrap filter-scroll">
+        <!-- Global Filter Bar (District removed, Multi-Select Month added) -->
+        <div class="px-4 sm:px-6 py-2.5 bg-slate-50/90 border-t border-slate-200/80 flex items-center gap-4 overflow-visible flex-wrap">
           <!-- Channel Dropdown (with RP + RPJ option) -->
           <div class="flex items-center gap-1.5 shrink-0">
             <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Channel:</label>
@@ -147,14 +147,22 @@
             </select>
           </div>
 
-          <div class="h-4 w-px bg-slate-300 shrink-0"></div>
+          <div class="h-4 w-px bg-slate-300 shrink-0 hidden sm:block"></div>
 
-          <!-- Month Slicer -->
-          <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Multi-Select Month Dropdown (Shift + Click supported) -->
+          <div class="relative flex items-center gap-1.5 shrink-0" id="monthFilterWrapper">
             <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Month:</label>
-            <select id="filterMonth" onchange="applyFilters()" class="text-xs border border-slate-300 rounded-md px-2.5 py-1 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-rashmi/30">
-              <option value="ALL">All Months</option>
-            </select>
+            <button type="button" onclick="toggleMonthMenu(event)" id="monthDropdownBtn" class="text-xs border border-slate-300 rounded-md px-2.5 py-1 bg-white text-slate-700 flex items-center gap-2 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-rashmi/30 min-w-[130px] justify-between">
+              <span id="monthDropdownLabel" class="truncate">All Months</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+            </button>
+            <div id="monthDropdownMenu" class="hidden absolute top-full left-0 mt-1 w-56 bg-white border border-slate-200 rounded-lg shadow-lg z-50 p-2 space-y-1">
+              <div class="flex items-center justify-between px-2 py-1 border-b border-slate-100">
+                <button type="button" onclick="selectAllMonths(true)" class="text-[11px] font-semibold text-rashmi hover:underline">Select All</button>
+                <span class="text-[10px] text-slate-400">Shift+Click range</span>
+              </div>
+              <div id="monthCheckboxList" class="max-h-56 overflow-y-auto table-scroll space-y-0.5 pt-1"></div>
+            </div>
           </div>
 
           <!-- Product Slicer -->
@@ -175,14 +183,6 @@
               <option value="ALL">All Team</option>
             </select>
           </div>
-
-          <!-- District Slicer -->
-          <div class="flex items-center gap-1.5 shrink-0">
-            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">District:</label>
-            <select id="filterDistrict" onchange="applyFilters()" class="text-xs border border-slate-300 rounded-md px-2.5 py-1 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-rashmi/30">
-              <option value="ALL">All Districts</option>
-            </select>
-          </div>
         </div>
       </header>
 
@@ -191,34 +191,44 @@
 
         <!-- ==================== PAGE 1: OVERVIEW ==================== -->
         <section id="page-overview" class="space-y-6">
-          <!-- KPI Cards -->
-          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- KPI Cards (6 cards) -->
+          <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
             <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
               <p class="text-xs font-medium text-slate-500">Total Sales (MT)</p>
               <p id="kpiTotal" class="text-2xl font-bold text-slate-900 mt-1">0.00</p>
-              <p id="kpiOrders" class="text-[11px] text-slate-500 mt-1">0 invoices</p>
+              <p id="kpiAchievementPct" class="text-[11px] font-semibold text-emerald-600 mt-1">0.0% of target</p>
             </div>
             <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-rashmi p-4 shadow-sm">
               <p class="text-xs font-medium text-slate-500">Rashmi (MT)</p>
               <p id="kpiRashmi" class="text-2xl font-bold text-rashmi mt-1">0.00</p>
-              <p id="kpiRashmiShare" class="text-[11px] text-slate-500 mt-1">0% share</p>
+              <p id="kpiRashmiShare" class="text-[11px] text-slate-500 mt-1">0.0% share</p>
             </div>
             <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-panther p-4 shadow-sm">
               <p class="text-xs font-medium text-slate-500">Panther (MT)</p>
               <p id="kpiPanther" class="text-2xl font-bold text-panther mt-1">0.00</p>
-              <p id="kpiPantherShare" class="text-[11px] text-slate-500 mt-1">0% share</p>
+              <p id="kpiPantherShare" class="text-[11px] text-slate-500 mt-1">0.0% share</p>
             </div>
             <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-others p-4 shadow-sm">
               <p class="text-xs font-medium text-slate-500">Others (MT)</p>
               <p id="kpiOthers" class="text-2xl font-bold text-others mt-1">0.00</p>
-              <p id="kpiActiveAccounts" class="text-[11px] text-slate-500 mt-1">0 active accounts</p>
+              <p id="kpiOthersShare" class="text-[11px] text-slate-500 mt-1">0.0% share</p>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-slate-900 p-4 shadow-sm">
+              <p class="text-xs font-medium text-slate-500">Distinct Dealers</p>
+              <p id="kpiDistinctDealers" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+              <p class="text-[11px] text-slate-500 mt-1">Retail + RPJ</p>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-amber-500 p-4 shadow-sm">
+              <p class="text-xs font-medium text-slate-500">Project Customers</p>
+              <p id="kpiProjectCustomers" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+              <p class="text-[11px] text-slate-500 mt-1">Distinct PJ category</p>
             </div>
           </div>
 
           <!-- Charts Row 1 -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-              <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
                 <h3 class="text-sm font-bold text-slate-900">Monthly Sales Trend (MT)</h3>
                 <div class="flex items-center gap-3 text-[11px] text-slate-600">
                   <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rashmi"></span>Rashmi</span>
@@ -226,41 +236,56 @@
                   <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-others"></span>Others</span>
                 </div>
               </div>
-              <div class="h-64">
+              <div class="h-72">
                 <canvas id="monthlyTrendChart"></canvas>
               </div>
             </div>
             <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-              <h3 class="text-sm font-bold text-slate-900 mb-4">Channel Split</h3>
-              <div class="h-64 flex items-center justify-center">
+              <h3 class="text-sm font-bold text-slate-900 mb-4">Channel Split (MT &amp; %)</h3>
+              <div class="h-56 flex items-center justify-center">
                 <canvas id="channelDonutChart"></canvas>
               </div>
+              <div id="channelSplitLegend" class="mt-3 space-y-1.5 text-xs"></div>
             </div>
           </div>
 
-          <!-- Charts Row 2 -->
+          <!-- Row 2: New Dealers / Project Customers & Direct vs Team Sales -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-              <h3 class="text-sm font-bold text-slate-900 mb-4">Sales by District (MT)</h3>
-              <div class="h-72">
-                <canvas id="districtBarChart"></canvas>
+            <!-- New Dealers & New Project Customers -->
+            <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">New Accounts First Invoiced This FY</h3>
+                  <p class="text-[11px] text-slate-500">First-ever invoice in the dataset falls inside the selected month(s)</p>
+                </div>
+                <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
+                  <button type="button" onclick="setNewAcctTab('dealers')" id="newTabDealers" class="px-2.5 py-1 rounded-md font-medium bg-white text-slate-900 shadow-sm">New Dealers (<span id="newDealersCount">0</span>)</button>
+                  <button type="button" onclick="setNewAcctTab('projects')" id="newTabProjects" class="px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900">Project Customers (<span id="newProjectsCount">0</span>)</button>
+                </div>
               </div>
-            </div>
-            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col">
-              <h3 class="text-sm font-bold text-slate-900 mb-3">Top Performers</h3>
-              <div class="overflow-y-auto flex-1 table-scroll">
+              <div class="overflow-y-auto max-h-72 table-scroll border border-slate-100 rounded-lg">
                 <table class="w-full text-xs">
-                  <thead>
-                    <tr class="text-left text-slate-500 border-b border-slate-200">
-                      <th class="py-2 font-semibold">Sales Person</th>
-                      <th class="py-2 font-semibold text-right text-rashmi">Rashmi</th>
-                      <th class="py-2 font-semibold text-right text-panther">Panther</th>
-                      <th class="py-2 font-semibold text-right">Total</th>
+                  <thead class="bg-slate-50 sticky top-0 text-slate-500 border-b border-slate-200">
+                    <tr>
+                      <th class="py-2 px-3 text-left font-semibold" id="newAcctNameHeader">Dealer Name</th>
+                      <th class="py-2 px-2 text-left font-semibold">First Invoice</th>
+                      <th class="py-2 px-2 text-left font-semibold">ASO/SSO</th>
+                      <th class="py-2 px-3 text-right font-semibold">Total MT</th>
                     </tr>
                   </thead>
-                  <tbody id="overviewTopBody" class="divide-y divide-slate-100"></tbody>
+                  <tbody id="newAccountsBody" class="divide-y divide-slate-100"></tbody>
                 </table>
               </div>
+            </div>
+
+            <!-- Direct vs Team Sales -->
+            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col">
+              <h3 class="text-sm font-bold text-slate-900 mb-1">Direct vs Team Sales</h3>
+              <p class="text-[11px] text-slate-500 mb-3">Team sales = balance of Total minus Direct</p>
+              <div class="h-44 flex items-center justify-center">
+                <canvas id="directTeamChart"></canvas>
+              </div>
+              <div id="directTeamSummary" class="mt-4 space-y-2 text-xs"></div>
             </div>
           </div>
         </section>
@@ -270,7 +295,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="text-sm font-bold text-slate-900">Target vs Achievement</h3>
-              <p class="text-xs text-slate-500">Uses currently selected Month &amp; Channel filters above (default: latest month in file).</p>
+              <p class="text-xs text-slate-500">Uses currently selected Month(s) &amp; Channel filters above (default: all selected months × monthly target).</p>
             </div>
             <button onclick="openTargetModal()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium flex items-center gap-1.5">
               <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
@@ -402,8 +427,12 @@
   <script>
     // ==================== STATE & DEFAULTS ====================
     let rawData = [];
+    let allAvailableMonths = [];
+    let selectedMonths = new Set(); // empty = ALL months
+    let lastClickedMonthIndex = null;
     let selectedChannels = new Set(['Retail', 'RPJ', 'Project']);
     let currentPage = 'overview';
+    let newAcctTab = 'dealers';
     let charts = {};
 
     const DEFAULT_TARGETS = {
@@ -435,19 +464,68 @@
     let teamTargets = JSON.parse(JSON.stringify(DEFAULT_TARGETS));
 
     const SAMPLE_DATA = [
-      { date: '2026-12-02', month: '2026-12', party: 'Star Steels And Cements', address: 'Manjeri Road, Malappuram', salesPerson: 'Malappuram', product: 'Rashmi', rawProduct: 'Rashmi', qty: 42.58, district: 'Malappuram', channel: 'Retail' },
-      { date: '2026-12-04', month: '2026-12', party: 'Universal Build Mart', address: 'Othukungal, Malappuram', salesPerson: 'Malappuram', product: 'Panther', rawProduct: 'Panther', qty: 37.89, district: 'Malappuram', channel: 'RPJ' },
-      { date: '2026-12-06', month: '2026-12', party: 'Star Agencies', address: 'Pazhamthottam, Ernakulam', salesPerson: 'Sajil Jude', product: 'Rashmi', rawProduct: 'Rashmi', qty: 32.60, district: 'Ernakulam', channel: 'Retail' },
-      { date: '2026-12-08', month: '2026-12', party: 'Allcare Builders & Traders', address: 'Palakkad Road, Palakkad', salesPerson: 'Direct', product: 'Panther', rawProduct: 'Panther', qty: 112.40, district: 'Palakkad', channel: 'Project' },
-      { date: '2026-12-10', month: '2026-12', party: 'Viswas Steels', address: 'Nadathara, Thrissur', salesPerson: 'Thrissur', product: 'Rashmi', rawProduct: 'Rashmi', qty: 68.55, district: 'Thrissur', channel: 'Retail' },
-      { date: '2026-11-12', month: '2026-11', party: 'Star Steels And Cements', address: 'Manjeri Road, Malappuram', salesPerson: 'Malappuram', product: 'Panther', rawProduct: 'Panther', qty: 35.10, district: 'Malappuram', channel: 'Retail' },
-      { date: '2026-11-18', month: '2026-11', party: 'Viswas Steels', address: 'Nadathara, Thrissur', salesPerson: 'Thrissur', product: 'Rashmi', rawProduct: 'Rashmi', qty: 44.20, district: 'Thrissur', channel: 'RPJ' }
+      { date: '2026-12-02', month: '2026-12', party: 'Star Steels And Cements', address: 'Manjeri Road, Malappuram', salesPerson: 'Malappuram', product: 'Rashmi', rawProduct: 'Rashmi', qty: 42.58, channel: 'Retail' },
+      { date: '2026-12-04', month: '2026-12', party: 'Universal Build Mart', address: 'Othukungal, Malappuram', salesPerson: 'Malappuram', product: 'Panther', rawProduct: 'Panther', qty: 37.89, channel: 'RPJ' },
+      { date: '2026-12-06', month: '2026-12', party: 'Star Agencies', address: 'Pazhamthottam, Ernakulam', salesPerson: 'Sajil Jude', product: 'Rashmi', rawProduct: 'Rashmi', qty: 32.60, channel: 'Retail' },
+      { date: '2026-12-08', month: '2026-12', party: 'Allcare Builders & Traders', address: 'Palakkad Road, Palakkad', salesPerson: 'Direct', product: 'Panther', rawProduct: 'Panther', qty: 112.40, channel: 'Project' },
+      { date: '2026-12-10', month: '2026-12', party: 'Viswas Steels', address: 'Nadathara, Thrissur', salesPerson: 'Thrissur', product: 'Rashmi', rawProduct: 'Rashmi', qty: 68.55, channel: 'Retail' },
+      { date: '2026-11-12', month: '2026-11', party: 'Star Steels And Cements', address: 'Manjeri Road, Malappuram', salesPerson: 'Malappuram', product: 'Panther', rawProduct: 'Panther', qty: 35.10, channel: 'Retail' },
+      { date: '2026-11-18', month: '2026-11', party: 'Viswas Steels', address: 'Nadathara, Thrissur', salesPerson: 'Thrissur', product: 'Rashmi', rawProduct: 'Rashmi', qty: 44.20, channel: 'RPJ' }
     ];
+
+    // Custom Chart.js plugin to draw quantities inside stacked bars & totals above bars
+    const stackedBarLabelsPlugin = {
+      id: 'stackedBarLabels',
+      afterDatasetsDraw(chart) {
+        if (chart.config.type !== 'bar' || chart.canvas.id !== 'monthlyTrendChart') return;
+        const { ctx, data } = chart;
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const meta0 = chart.getDatasetMeta(0);
+        if (!meta0 || !meta0.data.length) { ctx.restore(); return; }
+
+        data.labels.forEach((_, idx) => {
+          let total = 0;
+          let topY = null;
+          data.datasets.forEach((ds, dsIdx) => {
+            const meta = chart.getDatasetMeta(dsIdx);
+            const bar = meta.data[idx];
+            const val = ds.data[idx] || 0;
+            total += val;
+            if (!bar || val <= 0) return;
+            const height = Math.abs(bar.base - bar.y);
+            if (topY === null || bar.y < topY) topY = bar.y;
+            if (height >= 16) {
+              ctx.fillStyle = '#FFFFFF';
+              ctx.font = '600 10px Inter, sans-serif';
+              ctx.fillText(val >= 100 ? Math.round(val).toString() : val.toFixed(1), bar.x, (bar.y + bar.base) / 2);
+            }
+          });
+          if (total > 0 && topY !== null) {
+            const barX = meta0.data[idx].x;
+            ctx.fillStyle = '#0F172A';
+            ctx.font = '700 11px Inter, sans-serif';
+            ctx.fillText(total.toFixed(0), barX, topY - 10);
+          }
+        });
+        ctx.restore();
+      }
+    };
 
     // ==================== INIT ====================
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
       updateChannelDropdownUI();
+      // Close month dropdown when clicking outside
+      document.addEventListener('click', (e) => {
+        const wrapper = document.getElementById('monthFilterWrapper');
+        const menu = document.getElementById('monthDropdownMenu');
+        if (wrapper && menu && !wrapper.contains(e.target)) {
+          menu.classList.add('hidden');
+        }
+      });
       loadInitialData();
     });
 
@@ -507,16 +585,8 @@
       return 'Retail';
     }
 
-    function normalizeDistrict(d) {
-      const s = String(d || '').trim();
-      if (/^calicut$/i.test(s)) return 'Kozhikode';
-      return s || 'Unknown';
-    }
-
     function parseExcelDate(val) {
-      if (val instanceof Date && !isNaN(val)) {
-        return val.toISOString().slice(0, 10);
-      }
+      if (val instanceof Date && !isNaN(val)) return val.toISOString().slice(0, 10);
       if (typeof val === 'number') {
         const d = new Date(Math.round((val - 25569) * 86400 * 1000));
         return d.toISOString().slice(0, 10);
@@ -550,13 +620,12 @@
               product: normalizeProduct(r['Product']),
               rawProduct: String(r['Product'] || '').trim(),
               qty: Math.round(qty * 100) / 100,
-              district: normalizeDistrict(r['District']),
               channel: normalizeChannel(r['RP/RPJ/PJ'])
             });
           }
 
           if (parsedRows.length === 0) {
-            alert('No valid sales rows found. Check column headers: Date, Particulars, Buyer Address, Sales Person, Product, Quantity, District, RP/RPJ/PJ');
+            alert('No valid sales rows found. Check column headers: Date, Particulars, Buyer Address, Sales Person, Product, Quantity, RP/RPJ/PJ');
             return;
           }
 
@@ -611,7 +680,7 @@
       event.target.value = '';
     }
 
-    // ==================== CHANNEL DROPDOWN ====================
+    // ==================== CHANNEL & MULTI-SELECT MONTH ====================
     function onChannelDropdownChange() {
       const val = document.getElementById('filterChannel').value;
       if (val === 'ALL') selectedChannels = new Set(['Retail', 'RPJ', 'Project']);
@@ -633,15 +702,90 @@
       else if (hasP) el.value = 'Project';
     }
 
+    function toggleMonthMenu(e) {
+      e.stopPropagation();
+      document.getElementById('monthDropdownMenu').classList.toggle('hidden');
+    }
+
+    function renderMonthCheckboxes() {
+      const list = document.getElementById('monthCheckboxList');
+      list.innerHTML = allAvailableMonths.map((m, idx) => {
+        const checked = selectedMonths.size === 0 || selectedMonths.has(m);
+        return `
+          <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-50 cursor-pointer text-xs text-slate-700 select-none" onclick="handleMonthClick(event, ${idx}, '${m}')">
+            <input type="checkbox" ${checked ? 'checked' : ''} class="rounded text-rashmi focus:ring-rashmi/30 pointer-events-none" />
+            <span>${formatMonth(m)}</span>
+          </label>
+        `;
+      }).join('');
+      updateMonthDropdownLabel();
+    }
+
+    function handleMonthClick(e, idx, month) {
+      e.preventDefault();
+      if (selectedMonths.size === 0) {
+        selectedMonths = new Set(allAvailableMonths);
+      }
+
+      if (e.shiftKey && lastClickedMonthIndex !== null) {
+        const start = Math.min(lastClickedMonthIndex, idx);
+        const end = Math.max(lastClickedMonthIndex, idx);
+        for (let i = start; i <= end; i++) {
+          selectedMonths.add(allAvailableMonths[i]);
+        }
+      } else {
+        if (selectedMonths.has(month)) {
+          if (selectedMonths.size > 1) selectedMonths.delete(month);
+        } else {
+          selectedMonths.add(month);
+        }
+        lastClickedMonthIndex = idx;
+      }
+
+      if (selectedMonths.size === allAvailableMonths.length) {
+        selectedMonths = new Set(); // represent ALL
+      }
+      renderMonthCheckboxes();
+      applyFilters();
+    }
+
+    function selectAllMonths(apply = false) {
+      selectedMonths = new Set();
+      lastClickedMonthIndex = null;
+      renderMonthCheckboxes();
+      if (apply) applyFilters();
+    }
+
+    function updateMonthDropdownLabel() {
+      const label = document.getElementById('monthDropdownLabel');
+      if (selectedMonths.size === 0 || selectedMonths.size === allAvailableMonths.length) {
+        label.textContent = 'All Months';
+      } else {
+        const sorted = [...selectedMonths].sort();
+        if (sorted.length === 1) label.textContent = formatMonth(sorted[0]);
+        else if (sorted.length === 2) label.textContent = `${formatMonth(sorted[0])}, ${formatMonth(sorted[1])}`;
+        else label.textContent = `${sorted.length} months selected`;
+      }
+    }
+
+    function getActiveMonthsCount() {
+      if (selectedMonths.size === 0) return Math.max(1, allAvailableMonths.length);
+      return selectedMonths.size;
+    }
+
+    function isMonthSelected(m) {
+      return selectedMonths.size === 0 || selectedMonths.has(m);
+    }
+
     // ==================== SLICERS & FILTERING ====================
     function populateSlicers() {
-      const months = [...new Set(rawData.map(r => r.month))].sort();
-      const sps = [...new Set(rawData.map(r => r.salesPerson))].sort();
-      const dists = [...new Set(rawData.map(r => r.district))].sort();
+      allAvailableMonths = [...new Set(rawData.map(r => r.month))].sort();
+      // Remove any stale selected months
+      selectedMonths = new Set([...selectedMonths].filter(m => allAvailableMonths.includes(m)));
+      renderMonthCheckboxes();
 
-      fillSelect('filterMonth', months, 'All Months', formatMonth);
+      const sps = [...new Set(rawData.map(r => r.salesPerson))].sort();
       fillSelect('filterSalesPerson', sps, 'All Team');
-      fillSelect('filterDistrict', dists, 'All Districts');
     }
 
     function fillSelect(id, items, defaultLabel, formatter) {
@@ -660,28 +804,26 @@
     }
 
     function getFilteredData(ignoreMonth = false) {
-      const m = document.getElementById('filterMonth').value;
       const p = document.getElementById('filterProduct').value;
       const sp = document.getElementById('filterSalesPerson').value;
-      const d = document.getElementById('filterDistrict').value;
 
       return rawData.filter(r => {
         if (!selectedChannels.has(r.channel)) return false;
-        if (!ignoreMonth && m !== 'ALL' && r.month !== m) return false;
+        if (!ignoreMonth && !isMonthSelected(r.month)) return false;
         if (p !== 'ALL' && r.product !== p) return false;
         if (sp !== 'ALL' && r.salesPerson !== sp) return false;
-        if (d !== 'ALL' && r.district !== d) return false;
         return true;
       });
     }
 
     function resetFilters() {
       selectedChannels = new Set(['Retail', 'RPJ', 'Project']);
-      document.getElementById('filterMonth').value = 'ALL';
+      selectedMonths = new Set();
+      lastClickedMonthIndex = null;
       document.getElementById('filterProduct').value = 'ALL';
       document.getElementById('filterSalesPerson').value = 'ALL';
-      document.getElementById('filterDistrict').value = 'ALL';
       updateChannelDropdownUI();
+      renderMonthCheckboxes();
       applyFilters();
     }
 
@@ -715,11 +857,8 @@
 
     function toggleSidebar(force) {
       const sb = document.getElementById('sidebar');
-      if (typeof force === 'boolean') {
-        sb.classList.toggle('-translate-x-full', !force);
-      } else {
-        sb.classList.toggle('-translate-x-full');
-      }
+      if (typeof force === 'boolean') sb.classList.toggle('-translate-x-full', !force);
+      else sb.classList.toggle('-translate-x-full');
     }
 
     function fmt(n) {
@@ -730,30 +869,59 @@
       if (charts[key]) { charts[key].destroy(); delete charts[key]; }
     }
 
+    function setNewAcctTab(tab) {
+      newAcctTab = tab;
+      document.getElementById('newTabDealers').className = tab === 'dealers'
+        ? 'px-2.5 py-1 rounded-md font-medium bg-white text-slate-900 shadow-sm'
+        : 'px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900';
+      document.getElementById('newTabProjects').className = tab === 'projects'
+        ? 'px-2.5 py-1 rounded-md font-medium bg-white text-slate-900 shadow-sm'
+        : 'px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900';
+      renderNewAccountsTable();
+    }
+
     // ==================== PAGE 1: OVERVIEW ====================
     function renderOverview() {
       const rows = getFilteredData();
       let total = 0, rashmi = 0, panther = 0, others = 0;
-      const accounts = new Set();
+      const distinctDealers = new Set();
+      const distinctProjects = new Set();
+
+      let directTotal = 0, directR = 0, directP = 0, directO = 0;
 
       rows.forEach(r => {
         total += r.qty;
         if (r.product === 'Rashmi') rashmi += r.qty;
         else if (r.product === 'Panther') panther += r.qty;
         else others += r.qty;
-        accounts.add(r.party);
+
+        if (r.channel === 'Retail' || r.channel === 'RPJ') distinctDealers.add(r.party);
+        if (r.channel === 'Project') distinctProjects.add(r.party);
+
+        if (String(r.salesPerson).toLowerCase() === 'direct') {
+          directTotal += r.qty;
+          if (r.product === 'Rashmi') directR += r.qty;
+          else if (r.product === 'Panther') directP += r.qty;
+          else directO += r.qty;
+        }
       });
 
-      document.getElementById('kpiTotal').textContent = fmt(total);
-      document.getElementById('kpiOrders').textContent = `${rows.length.toLocaleString()} invoices`;
-      document.getElementById('kpiRashmi').textContent = fmt(rashmi);
-      document.getElementById('kpiRashmiShare').textContent = `${total ? ((rashmi / total) * 100).toFixed(1) : 0}% share`;
-      document.getElementById('kpiPanther').textContent = fmt(panther);
-      document.getElementById('kpiPantherShare').textContent = `${total ? ((panther / total) * 100).toFixed(1) : 0}% share`;
-      document.getElementById('kpiOthers').textContent = fmt(others);
-      document.getElementById('kpiActiveAccounts').textContent = `${accounts.size} active accounts`;
+      const monthlyTargetSum = Object.values(teamTargets).reduce((acc, t) => acc + (Number(t.target) || 0), 0);
+      const periodTarget = monthlyTargetSum * getActiveMonthsCount();
+      const achPct = periodTarget > 0 ? (total / periodTarget) * 100 : 0;
 
-      // Monthly Trend (stacked bar)
+      document.getElementById('kpiTotal').textContent = fmt(total);
+      document.getElementById('kpiAchievementPct').textContent = `${achPct.toFixed(1)}% of ${periodTarget.toLocaleString()} MT target`;
+      document.getElementById('kpiRashmi').textContent = fmt(rashmi);
+      document.getElementById('kpiRashmiShare').textContent = `${total ? ((rashmi / total) * 100).toFixed(1) : '0.0'}% share`;
+      document.getElementById('kpiPanther').textContent = fmt(panther);
+      document.getElementById('kpiPantherShare').textContent = `${total ? ((panther / total) * 100).toFixed(1) : '0.0'}% share`;
+      document.getElementById('kpiOthers').textContent = fmt(others);
+      document.getElementById('kpiOthersShare').textContent = `${total ? ((others / total) * 100).toFixed(1) : '0.0'}% share`;
+      document.getElementById('kpiDistinctDealers').textContent = distinctDealers.size.toLocaleString();
+      document.getElementById('kpiProjectCustomers').textContent = distinctProjects.size.toLocaleString();
+
+      // Monthly Trend (stacked bar with data labels & fixed bar thickness)
       const byMonth = {};
       rows.forEach(r => {
         if (!byMonth[r.month]) byMonth[r.month] = { Rashmi: 0, Panther: 0, Others: 0 };
@@ -763,33 +931,51 @@
       destroyChart('monthlyTrend');
       charts.monthlyTrend = new Chart(document.getElementById('monthlyTrendChart'), {
         type: 'bar',
+        plugins: [stackedBarLabelsPlugin],
         data: {
           labels: mKeys.map(formatMonth),
           datasets: [
-            { label: 'Rashmi', data: mKeys.map(m => +byMonth[m].Rashmi.toFixed(2)), backgroundColor: '#E3262E', borderRadius: 3 },
-            { label: 'Panther', data: mKeys.map(m => +byMonth[m].Panther.toFixed(2)), backgroundColor: '#F97316', borderRadius: 3 },
-            { label: 'Others', data: mKeys.map(m => +byMonth[m].Others.toFixed(2)), backgroundColor: '#0D9488', borderRadius: 3 }
+            { label: 'Rashmi', data: mKeys.map(m => +byMonth[m].Rashmi.toFixed(2)), backgroundColor: '#E3262E', maxBarThickness: 56, borderRadius: 2 },
+            { label: 'Panther', data: mKeys.map(m => +byMonth[m].Panther.toFixed(2)), backgroundColor: '#F97316', maxBarThickness: 56, borderRadius: 2 },
+            { label: 'Others', data: mKeys.map(m => +byMonth[m].Others.toFixed(2)), backgroundColor: '#0D9488', maxBarThickness: 56, borderRadius: 2 }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true } },
-          plugins: { legend: { display: false } }
+          layout: { padding: { top: 20 } },
+          scales: {
+            x: { stacked: true, grid: { display: false } },
+            y: { stacked: true, grace: '10%' }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => `${ctx.dataset.label}: ${fmt(ctx.raw)} MT`
+              }
+            }
+          }
         }
       });
 
-      // Channel Split Donut
+      // Channel Split Donut (MT & %)
       const chMap = { Retail: 0, RPJ: 0, Project: 0 };
       rows.forEach(r => { chMap[r.channel] = (chMap[r.channel] || 0) + r.qty; });
+      const chTotal = chMap.Retail + chMap.RPJ + chMap.Project;
+      const chItems = [
+        { label: 'Retail (RP)', val: chMap.Retail, color: '#0F172A' },
+        { label: 'RPJ', val: chMap.RPJ, color: '#E3262E' },
+        { label: 'Project (PJ)', val: chMap.Project, color: '#F97316' }
+      ];
       destroyChart('channelDonut');
       charts.channelDonut = new Chart(document.getElementById('channelDonutChart'), {
         type: 'doughnut',
         data: {
-          labels: ['Retail (RP)', 'RPJ', 'Project'],
+          labels: chItems.map(i => i.label),
           datasets: [{
-            data: [+chMap.Retail.toFixed(2), +chMap.RPJ.toFixed(2), +chMap.Project.toFixed(2)],
-            backgroundColor: ['#0F172A', '#E3262E', '#F97316'],
+            data: chItems.map(i => +i.val.toFixed(2)),
+            backgroundColor: chItems.map(i => i.color),
             borderWidth: 2,
             borderColor: '#FFFFFF'
           }]
@@ -797,66 +983,158 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          cutout: '64%',
-          plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }
+          cutout: '62%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => {
+                  const pct = chTotal ? ((ctx.raw / chTotal) * 100).toFixed(1) : '0.0';
+                  return `${ctx.label}: ${fmt(ctx.raw)} MT (${pct}%)`;
+                }
+              }
+            }
+          }
         }
       });
+      document.getElementById('channelSplitLegend').innerHTML = chItems.map(i => {
+        const pct = chTotal ? ((i.val / chTotal) * 100).toFixed(1) : '0.0';
+        return `
+          <div class="flex items-center justify-between py-1 border-b border-slate-100 last:border-0">
+            <span class="flex items-center gap-2 text-slate-700 font-medium">
+              <span class="w-2.5 h-2.5 rounded-sm" style="background:${i.color}"></span>${i.label}
+            </span>
+            <span class="font-semibold text-slate-900">${fmt(i.val)} MT <span class="text-slate-500 font-normal">(${pct}%)</span></span>
+          </div>
+        `;
+      }).join('');
 
-      // District Horizontal Bar
-      const distMap = {};
-      rows.forEach(r => {
-        if (!distMap[r.district]) distMap[r.district] = { Rashmi: 0, Panther: 0, Others: 0, total: 0 };
-        distMap[r.district][r.product] += r.qty;
-        distMap[r.district].total += r.qty;
-      });
-      const dSorted = Object.entries(distMap).sort((a, b) => b[1].total - a[1].total).slice(0, 10);
-      destroyChart('districtBar');
-      charts.districtBar = new Chart(document.getElementById('districtBarChart'), {
-        type: 'bar',
+      // New Dealers & New Project Customers
+      renderNewAccountsTable();
+
+      // Direct vs Team Sales
+      const teamTotal = Math.max(0, total - directTotal);
+      const teamR = Math.max(0, rashmi - directR);
+      const teamP = Math.max(0, panther - directP);
+      const teamO = Math.max(0, others - directO);
+      const directPct = total ? (directTotal / total) * 100 : 0;
+      const teamPct = total ? (teamTotal / total) * 100 : 0;
+
+      destroyChart('directTeam');
+      charts.directTeam = new Chart(document.getElementById('directTeamChart'), {
+        type: 'doughnut',
         data: {
-          labels: dSorted.map(x => x[0]),
-          datasets: [
-            { label: 'Rashmi', data: dSorted.map(x => +x[1].Rashmi.toFixed(2)), backgroundColor: '#E3262E' },
-            { label: 'Panther', data: dSorted.map(x => +x[1].Panther.toFixed(2)), backgroundColor: '#F97316' },
-            { label: 'Others', data: dSorted.map(x => +x[1].Others.toFixed(2)), backgroundColor: '#0D9488' }
-          ]
+          labels: ['Team Sales', 'Direct Sales'],
+          datasets: [{
+            data: [+teamTotal.toFixed(2), +directTotal.toFixed(2)],
+            backgroundColor: ['#E3262E', '#0F172A'],
+            borderWidth: 2,
+            borderColor: '#FFFFFF'
+          }]
         },
         options: {
-          indexAxis: 'y',
           responsive: true,
           maintainAspectRatio: false,
-          scales: { x: { stacked: true }, y: { stacked: true, grid: { display: false } } },
-          plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }
+          cutout: '62%',
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: ctx => {
+                  const pct = total ? ((ctx.raw / total) * 100).toFixed(1) : '0.0';
+                  return `${ctx.label}: ${fmt(ctx.raw)} MT (${pct}%)`;
+                }
+              }
+            }
+          }
         }
       });
 
-      // Top Performers Table
-      const spMap = {};
-      rows.forEach(r => {
-        if (!spMap[r.salesPerson]) spMap[r.salesPerson] = { Rashmi: 0, Panther: 0, total: 0 };
-        if (r.product === 'Rashmi') spMap[r.salesPerson].Rashmi += r.qty;
-        else if (r.product === 'Panther') spMap[r.salesPerson].Panther += r.qty;
-        spMap[r.salesPerson].total += r.qty;
+      document.getElementById('directTeamSummary').innerHTML = `
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
+          <div>
+            <p class="font-bold text-slate-900">Direct Sales</p>
+            <p class="text-[10px] text-slate-500">R: ${fmt(directR)} • P: ${fmt(directP)} • O: ${fmt(directO)}</p>
+          </div>
+          <div class="text-right">
+            <p class="font-bold text-slate-900">${fmt(directTotal)} MT</p>
+            <p class="text-[10px] text-slate-500">${directPct.toFixed(1)}%</p>
+          </div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-red-50/60 border border-red-100 flex items-center justify-between">
+          <div>
+            <p class="font-bold text-rashmi">Team Sales</p>
+            <p class="text-[10px] text-slate-500">R: ${fmt(teamR)} • P: ${fmt(teamP)} • O: ${fmt(teamO)}</p>
+          </div>
+          <div class="text-right">
+            <p class="font-bold text-rashmi">${fmt(teamTotal)} MT</p>
+            <p class="text-[10px] text-slate-500">${teamPct.toFixed(1)}%</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderNewAccountsTable() {
+      // Find each party's earliest invoice date across the entire FY dataset
+      const firstDateDealer = {};
+      const firstDateProject = {};
+      rawData.forEach(r => {
+        if (r.channel === 'Retail' || r.channel === 'RPJ') {
+          if (!firstDateDealer[r.party] || r.date < firstDateDealer[r.party]) firstDateDealer[r.party] = r.date;
+        } else if (r.channel === 'Project') {
+          if (!firstDateProject[r.party] || r.date < firstDateProject[r.party]) firstDateProject[r.party] = r.date;
+        }
       });
-      const spSorted = Object.entries(spMap).sort((a, b) => b[1].total - a[1].total).slice(0, 8);
-      document.getElementById('overviewTopBody').innerHTML = spSorted.map(([sp, v]) => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-2 font-medium text-slate-800">${sp}</td>
-          <td class="py-2 text-right text-rashmi">${fmt(v.Rashmi)}</td>
-          <td class="py-2 text-right text-panther">${fmt(v.Panther)}</td>
-          <td class="py-2 text-right font-semibold">${fmt(v.total)}</td>
-        </tr>
-      `).join('');
+
+      const spFilter = document.getElementById('filterSalesPerson').value;
+      const pFilter = document.getElementById('filterProduct').value;
+
+      const newDealers = {};
+      const newProjects = {};
+      rawData.forEach(r => {
+        if (!isMonthSelected(r.month)) return;
+        if (spFilter !== 'ALL' && r.salesPerson !== spFilter) return;
+        if (pFilter !== 'ALL' && r.product !== pFilter) return;
+
+        if (r.channel === 'Retail' || r.channel === 'RPJ') {
+          const fd = firstDateDealer[r.party];
+          if (fd && isMonthSelected(fd.slice(0, 7))) {
+            if (!newDealers[r.party]) newDealers[r.party] = { party: r.party, firstDate: fd, salesPerson: r.salesPerson, qty: 0 };
+            newDealers[r.party].qty += r.qty;
+          }
+        } else if (r.channel === 'Project') {
+          const fd = firstDateProject[r.party];
+          if (fd && isMonthSelected(fd.slice(0, 7))) {
+            if (!newProjects[r.party]) newProjects[r.party] = { party: r.party, firstDate: fd, salesPerson: r.salesPerson, qty: 0 };
+            newProjects[r.party].qty += r.qty;
+          }
+        }
+      });
+
+      const dealerList = Object.values(newDealers).sort((a, b) => b.firstDate.localeCompare(a.firstDate) || b.qty - a.qty);
+      const projectList = Object.values(newProjects).sort((a, b) => b.firstDate.localeCompare(a.firstDate) || b.qty - a.qty);
+
+      document.getElementById('newDealersCount').textContent = dealerList.length;
+      document.getElementById('newProjectsCount').textContent = projectList.length;
+      document.getElementById('newAcctNameHeader').textContent = newAcctTab === 'dealers' ? 'Dealer Name (RP + RPJ)' : 'Project Customer Name (PJ)';
+
+      const activeList = newAcctTab === 'dealers' ? dealerList : projectList;
+      document.getElementById('newAccountsBody').innerHTML = activeList.length
+        ? activeList.slice(0, 100).map(item => `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-3 font-medium text-slate-800">${item.party}</td>
+              <td class="py-2 px-2 text-slate-500 whitespace-nowrap">${item.firstDate}</td>
+              <td class="py-2 px-2 text-slate-600">${item.salesPerson}</td>
+              <td class="py-2 px-3 text-right font-semibold text-slate-900">${fmt(item.qty)}</td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="4" class="py-6 text-center text-slate-400">No new accounts in selected period.</td></tr>`;
     }
 
     // ==================== PAGE 2: TARGETS & TEAM ====================
     function renderTargets() {
-      const mFilter = document.getElementById('filterMonth').value;
-      const rows = getFilteredData(mFilter === 'ALL').filter(r => {
-        if (mFilter !== 'ALL') return r.month === mFilter;
-        const latestMonth = [...new Set(rawData.map(x => x.month))].sort().pop();
-        return r.month === latestMonth;
-      });
+      const rows = getFilteredData();
+      const monthMultiplier = getActiveMonthsCount();
 
       const bySP = {};
       rows.forEach(r => {
@@ -865,12 +1143,12 @@
         bySP[r.salesPerson].total += r.qty;
       });
 
-      // ASO/SSO Table
       let sumTarget = 0, sumR = 0, sumP = 0, sumO = 0, sumT = 0;
       const asoHtml = Object.entries(teamTargets).map(([key, cfg]) => {
         const d = bySP[key] || { Rashmi: 0, Panther: 0, Others: 0, total: 0 };
-        const pct = cfg.target > 0 ? (d.total / cfg.target) * 100 : null;
-        sumTarget += cfg.target;
+        const tVal = (Number(cfg.target) || 0) * monthMultiplier;
+        const pct = tVal > 0 ? (d.total / tVal) * 100 : null;
+        sumTarget += tVal;
         sumR += d.Rashmi;
         sumP += d.Panther;
         sumO += d.Others;
@@ -880,7 +1158,7 @@
         return `
           <tr class="hover:bg-slate-50">
             <td class="py-2 px-2 font-medium text-slate-800">${cfg.label}</td>
-            <td class="py-2 px-2 text-right text-slate-600">${cfg.target || '-'}</td>
+            <td class="py-2 px-2 text-right text-slate-600">${tVal ? tVal.toLocaleString() : '-'}</td>
             <td class="py-2 px-2 text-right text-rashmi">${d.Rashmi ? fmt(d.Rashmi) : '-'}</td>
             <td class="py-2 px-2 text-right text-panther">${d.Panther ? fmt(d.Panther) : '-'}</td>
             <td class="py-2 px-2 text-right text-others">${d.Others ? fmt(d.Others) : '-'}</td>
@@ -900,7 +1178,7 @@
       document.getElementById('asoTableBody').innerHTML = asoHtml;
       document.getElementById('asoTableFoot').innerHTML = `
         <tr>
-          <td class="py-2.5 px-2">Total</td>
+          <td class="py-2.5 px-2">Total (${monthMultiplier} mo.)</td>
           <td class="py-2.5 px-2 text-right">${sumTarget.toLocaleString()}</td>
           <td class="py-2.5 px-2 text-right">${fmt(sumR)}</td>
           <td class="py-2.5 px-2 text-right">${fmt(sumP)}</td>
@@ -914,20 +1192,20 @@
       document.getElementById('tgtTotalAch').textContent = fmt(sumT);
       document.getElementById('tgtTotalPct').textContent = sumTarget ? ((sumT / sumTarget) * 100).toFixed(2) + '%' : '0.00%';
 
-      // ASM/RSM Cards
       document.getElementById('asmRsmContainer').innerHTML = ASM_RSM_GROUPS.map(g => {
         let total = 0, r = 0, p = 0;
         g.members.forEach(m => {
           const d = bySP[m];
           if (d) { total += d.total; r += d.Rashmi; p += d.Panther; }
         });
-        const pct = g.target > 0 ? (total / g.target) * 100 : null;
+        const tVal = g.target * monthMultiplier;
+        const pct = tVal > 0 ? (total / tVal) * 100 : null;
         const barColor = pct === null ? 'bg-slate-400' : pct >= 60 ? 'bg-emerald-500' : pct >= 35 ? 'bg-amber-500' : 'bg-rashmi';
         return `
           <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50/70">
             <div class="flex items-center justify-between text-xs mb-1.5">
               <span class="font-bold text-slate-900">${g.name}</span>
-              <span class="font-semibold text-slate-700">${fmt(total)}${g.target ? ` / ${g.target} (${pct.toFixed(1)}%)` : ''}</span>
+              <span class="font-semibold text-slate-700">${fmt(total)}${tVal ? ` / ${tVal.toLocaleString()} (${pct.toFixed(1)}%)` : ''}</span>
             </div>
             <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mb-1.5">
               <div class="${barColor} h-full" style="width:${pct ? Math.min(pct, 100) : 100}%"></div>
@@ -1013,17 +1291,15 @@
       document.getElementById('dmKpiActiveLabel').textContent = labels.active;
       document.getElementById('dmKpiDormantLabel').textContent = labels.dormant;
 
-      const allMonths = [...new Set(rawData.map(r => r.month))].sort();
-      const selMonth = document.getElementById('filterMonth').value;
       const statusFilter = document.getElementById('dealerStatusFilter').value;
       const search = document.getElementById('dealerSearch').value.trim().toLowerCase();
 
       const baseRows = getFilteredData(true);
-      const activeRows = selMonth === 'ALL' ? baseRows : baseRows.filter(r => r.month === selMonth);
+      const activeRows = baseRows.filter(r => isMonthSelected(r.month));
 
       const matrix = {};
       baseRows.forEach(r => {
-        if (!matrix[r.party]) matrix[r.party] = { months: {}, address: r.address, totalSel: 0, activeMonthCount: 0 };
+        if (!matrix[r.party]) matrix[r.party] = { months: {}, address: r.address };
         matrix[r.party].months[r.month] = (matrix[r.party].months[r.month] || 0) + r.qty;
       });
 
@@ -1057,7 +1333,7 @@
       document.getElementById('dealerMatrixHead').innerHTML = `
         <tr>
           <th class="py-2.5 px-3 text-left font-semibold sticky left-0 bg-slate-100 min-w-[210px]">${labels.col}</th>
-          ${allMonths.map(m => `<th class="py-2.5 px-2 text-right font-semibold whitespace-nowrap">${formatMonth(m)}</th>`).join('')}
+          ${allAvailableMonths.map(m => `<th class="py-2.5 px-2 text-right font-semibold whitespace-nowrap">${formatMonth(m)}</th>`).join('')}
           <th class="py-2.5 px-3 text-right font-bold text-slate-900 whitespace-nowrap">Total (Sel.)</th>
         </tr>
       `;
@@ -1065,7 +1341,7 @@
       document.getElementById('dealerMatrixBody').innerHTML = filtered.slice(0, 200).map(e => `
         <tr class="hover:bg-slate-50">
           <td class="py-2 px-3 font-medium text-slate-800 sticky left-0 bg-white border-r border-slate-100">${e.party}</td>
-          ${allMonths.map(m => {
+          ${allAvailableMonths.map(m => {
             const v = e.months[m] || 0;
             if (!v) return `<td class="py-2 px-2 text-right text-slate-300">-</td>`;
             const alpha = Math.min(0.85, 0.10 + (v / maxCell) * 0.75);
@@ -1076,7 +1352,6 @@
         </tr>
       `).join('');
 
-      // Top 10 Horizontal Bar Chart
       const top10 = entries.filter(e => e.totalSel > 0).sort((a, b) => b.totalSel - a.totalSel).slice(0, 10);
       destroyChart('top10Dealers');
       charts.top10Dealers = new Chart(document.getElementById('top10DealersChart'), {
