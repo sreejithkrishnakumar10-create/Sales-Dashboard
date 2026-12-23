@@ -130,7 +130,7 @@
           </div>
         </div>
 
-        <!-- Global Filter Bar (ALL Multi-Select Checkbox Dropdowns) -->
+        <!-- Global Filter Bar (On Targets & Team page, only Month is shown) -->
         <div class="px-4 sm:px-6 py-2.5 bg-slate-50/90 border-t border-slate-200/80 flex items-center gap-4 overflow-visible flex-wrap">
 
           <!-- Channel Multi-Select -->
@@ -323,7 +323,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="text-sm font-bold text-slate-900">Target vs Achievement</h3>
-              <p class="text-xs text-slate-500">Uses currently selected Month(s) &amp; Channel filters above (default: all selected months × monthly target).</p>
+              <p class="text-xs text-slate-500">Uses selected Month(s) only across all channels &amp; products.</p>
             </div>
             <button onclick="openTargetModal()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium flex items-center gap-1.5">
               <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
@@ -454,13 +454,6 @@
     let newAcctTab = 'dealers';
     let charts = {};
 
-    // Unified multi-select filter state
-    // Note: each filter holds { options: [...], selected: Set([...]), lastIdx: null, allLabel: '...', formatter: fn }
-    // When selected.size === 0 OR selected.size === options.length, filter does NOT restrict rows?
-    // To support explicit "Clear" followed by picking 1 item:
-    //   - We store actual ticked items in `selected`
-    //   - If `selected.size === 0`, the UI shows ALL unchecked and the dashboard treats it as 0 rows matched
-    //     (or "None selected" on the button) — so Clear All genuinely unchecks everything!
     const filters = {
       channel: { options: ['Retail', 'RPJ', 'Project'], selected: new Set(['Retail', 'RPJ', 'Project']), lastIdx: null, allLabel: 'All Channels', noneLabel: 'None (0)', format: v => v === 'Retail' ? 'Retail (RP)' : v === 'Project' ? 'Project (PJ)' : v },
       month: { options: [], selected: new Set(), lastIdx: null, allLabel: 'All Months', noneLabel: 'None (0)', format: formatMonth },
@@ -486,12 +479,23 @@
       'Direct': { label: 'Direct (All Kerala)', target: 750 }
     };
 
+    // Updated RSM / ASM rollups per exact district/ASO mapping
     const ASM_RSM_GROUPS = [
-      { name: 'Gigi (RSM-North)', target: 1400, members: ['Abdul Fathah', 'Mithul', 'Wayanad', 'Sachin', 'Malappuram', 'Jibin', 'Thrissur', 'Gigi'] },
-      { name: 'Judeson (RSM-South)', target: 950, members: ['Sajil Jude', 'Vishnu', 'Nahas', 'Saifudeen', 'Ashiq', 'Judeson'] },
-      { name: 'Ameer (ASM)', target: 250, members: ['Malappuram'] },
+      {
+        name: 'Gigi (RSM-North)',
+        target: 1400,
+        // Kasargod, Kannur, Wayanad, Calicut, Malappuram, Palakkad, Amal (TCR), Gigi
+        members: ['Abdul Fathah', 'Kasargod', 'Mithul', 'Wayanad', 'Sachin', 'Malappuram', 'Ameer', 'Jibin', 'Thrissur', 'Gigi']
+      },
+      {
+        name: 'Judeson (RSM-South)',
+        target: 950,
+        // Ernakulam, Idukki, Pathanamthitta, Alappuzha, Kottayam, Kollam, Judeson
+        members: ['Sajil Jude', 'Vishnu', 'Pathanamthitta', 'Saifudeen', 'Nahas', 'Ashiq', 'Judeson']
+      },
+      { name: 'Ameer (ASM)', target: 250, members: ['Malappuram', 'Ameer'] },
       { name: 'Unni (ASM-CLT, WYD)', target: 0, members: ['Sachin', 'Wayanad'] },
-      { name: 'Rashid (ASM-KNR, KSD)', target: 0, members: ['Mithul', 'Abdul Fathah'] }
+      { name: 'Rashid (ASM-KNR, KSD)', target: 0, members: ['Mithul', 'Abdul Fathah', 'Kasargod'] }
     ];
 
     let teamTargets = JSON.parse(JSON.stringify(DEFAULT_TARGETS));
@@ -686,11 +690,17 @@
     }
 
     function resetFilters() {
-      ['channel', 'month', 'product', 'salesPerson'].forEach(key => {
-        filters[key].selected = new Set(filters[key].options);
-        filters[key].lastIdx = null;
-        renderFilterList(key);
-      });
+      if (currentPage === 'targets') {
+        filters.month.selected = new Set(filters.month.options);
+        filters.month.lastIdx = null;
+        renderFilterList('month');
+      } else {
+        ['channel', 'month', 'product', 'salesPerson'].forEach(key => {
+          filters[key].selected = new Set(filters[key].options);
+          filters[key].lastIdx = null;
+          renderFilterList(key);
+        });
+      }
       applyFilters();
     }
 
@@ -839,6 +849,16 @@
 
       document.querySelectorAll('.nav-item').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.page === page);
+      });
+
+      // On Targets & Team page, keep ONLY the Month filter visible
+      document.querySelectorAll('[data-filter-wrapper]').forEach(el => {
+        const key = el.getAttribute('data-filter-wrapper');
+        if (page === 'targets' && key !== 'month') {
+          el.classList.add('hidden');
+        } else {
+          el.classList.remove('hidden');
+        }
       });
 
       const titles = {
@@ -1121,7 +1141,8 @@
 
     // ==================== PAGE 2: TARGETS & TEAM ====================
     function renderTargets() {
-      const rows = getFilteredData();
+      // Only filter by Month on Targets & Team page
+      const rows = rawData.filter(r => filters.month.selected.has(r.month));
       const monthMultiplier = getActiveMonthsCount();
 
       const bySP = {};
