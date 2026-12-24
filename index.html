@@ -18,10 +18,12 @@
         extend: {
           colors: {
             navy: { 900: '#0F172A', 800: '#1E293B', 700: '#334155' },
-            rashmi: '#E3262E',
-            rashmiDark: '#B91C22',
-            panther: '#F97316',
-            others: '#0D9488'
+            rashmi: '#C81E25',
+            rashmiChart: '#E3262E',
+            rashmiDark: '#991B1B',
+            panther: '#C2410C',
+            pantherChart: '#EA580C',
+            others: '#0F766E'
           }
         }
       }
@@ -42,6 +44,10 @@
     .table-scroll::-webkit-scrollbar-track { background: #F1F5F9; border-radius: 999px; }
     .table-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
     .heatmap-cell { font-variant-numeric: tabular-nums; }
+    .wa-table th, .wa-table td {
+      font-variant-numeric: tabular-nums;
+      border-color: #E2E8F0;
+    }
   </style>
 </head>
 <body class="text-slate-800 antialiased">
@@ -52,7 +58,7 @@
       <div class="p-5 border-b border-slate-800 flex items-center justify-between">
         <div>
           <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-rashmi"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-rashmiChart"></span>
             <h1 class="text-white font-bold text-sm tracking-wide">KALLATRA CORE LLP</h1>
           </div>
           <p class="text-[11px] text-slate-400 mt-1">Panther &amp; Rashmi • FY 26-27</p>
@@ -82,7 +88,7 @@
       <div class="p-4 border-t border-slate-800 space-y-2">
         <p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold px-1">Data Management</p>
 
-        <label class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-rashmi hover:bg-rashmiDark text-white text-xs font-medium cursor-pointer transition">
+        <label class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-rashmiChart hover:bg-rashmiDark text-white text-xs font-medium cursor-pointer transition">
           <i data-lucide="upload" class="w-3.5 h-3.5"></i>
           Upload Excel (.xlsx)
           <input type="file" id="excelInput" accept=".xlsx,.xls" class="hidden" onchange="handleExcelUpload(event)" />
@@ -226,32 +232,32 @@
             <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
               <p class="text-xs font-medium text-slate-500">Total Sales (MT)</p>
               <p id="kpiTotal" class="text-2xl font-bold text-slate-900 mt-1">0.00</p>
-              <p id="kpiAchievementPct" class="text-[11px] font-semibold text-emerald-600 mt-1">0.0% of target</p>
+              <p id="kpiAchievementPct" class="text-[11px] font-semibold text-emerald-700 mt-1">0.0% of target</p>
             </div>
-            <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-rashmi p-4 shadow-sm">
+            <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-rashmiChart p-4 shadow-sm">
               <p class="text-xs font-medium text-slate-500">Rashmi (MT)</p>
               <p id="kpiRashmi" class="text-2xl font-bold text-rashmi mt-1">0.00</p>
-              <p id="kpiRashmiShare" class="text-[11px] text-slate-500 mt-1">0.0% share</p>
+              <p id="kpiRashmiShare" class="text-[11px] text-slate-600 mt-1">0.0% share</p>
             </div>
-            <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-panther p-4 shadow-sm">
+            <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-pantherChart p-4 shadow-sm">
               <p class="text-xs font-medium text-slate-500">Panther (MT)</p>
               <p id="kpiPanther" class="text-2xl font-bold text-panther mt-1">0.00</p>
-              <p id="kpiPantherShare" class="text-[11px] text-slate-500 mt-1">0.0% share</p>
+              <p id="kpiPantherShare" class="text-[11px] text-slate-600 mt-1">0.0% share</p>
             </div>
             <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-others p-4 shadow-sm">
               <p class="text-xs font-medium text-slate-500">Others (MT)</p>
               <p id="kpiOthers" class="text-2xl font-bold text-others mt-1">0.00</p>
-              <p id="kpiOthersShare" class="text-[11px] text-slate-500 mt-1">0.0% share</p>
+              <p id="kpiOthersShare" class="text-[11px] text-slate-600 mt-1">0.0% share</p>
             </div>
             <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-slate-900 p-4 shadow-sm">
               <p class="text-xs font-medium text-slate-500">Distinct Dealers</p>
               <p id="kpiDistinctDealers" class="text-2xl font-bold text-slate-900 mt-1">0</p>
-              <p class="text-[11px] text-slate-500 mt-1">Retail + RPJ</p>
+              <p class="text-[11px] text-slate-600 mt-1">Retail + RPJ</p>
             </div>
-            <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-amber-500 p-4 shadow-sm">
+            <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-amber-600 p-4 shadow-sm">
               <p class="text-xs font-medium text-slate-500">Project Customers</p>
               <p id="kpiProjectCustomers" class="text-2xl font-bold text-slate-900 mt-1">0</p>
-              <p class="text-[11px] text-slate-500 mt-1">Distinct PJ category</p>
+              <p class="text-[11px] text-slate-600 mt-1">Distinct PJ category</p>
             </div>
           </div>
 
@@ -260,9 +266,9 @@
             <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
               <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
                 <h3 class="text-sm font-bold text-slate-900">Monthly Sales Trend (MT)</h3>
-                <div class="flex items-center gap-3 text-[11px] text-slate-600">
-                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rashmi"></span>Rashmi</span>
-                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-panther"></span>Panther</span>
+                <div class="flex items-center gap-3 text-[11px] text-slate-700 font-medium">
+                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rashmiChart"></span>Rashmi</span>
+                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-pantherChart"></span>Panther</span>
                   <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-others"></span>Others</span>
                 </div>
               </div>
@@ -282,9 +288,7 @@
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <div>
-                  <h3 class="text-sm font-bold text-slate-900">New Accounts First Invoiced This FY</h3>
-                </div>
+                <h3 class="text-sm font-bold text-slate-900">New Accounts First Invoiced This FY</h3>
                 <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
                   <button type="button" onclick="setNewAcctTab('dealers')" id="newTabDealers" class="px-2.5 py-1 rounded-md font-medium bg-white text-slate-900 shadow-sm">New Dealers (<span id="newDealersCount">0</span>)</button>
                   <button type="button" onclick="setNewAcctTab('projects')" id="newTabProjects" class="px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900">Project Customers (<span id="newProjectsCount">0</span>)</button>
@@ -292,7 +296,7 @@
               </div>
               <div class="overflow-y-auto max-h-72 table-scroll border border-slate-100 rounded-lg">
                 <table class="w-full text-xs">
-                  <thead class="bg-slate-50 sticky top-0 text-slate-500 border-b border-slate-200">
+                  <thead class="bg-slate-50 sticky top-0 text-slate-600 border-b border-slate-200">
                     <tr>
                       <th class="py-2 px-3 text-left font-semibold" id="newAcctNameHeader">Dealer Name</th>
                       <th class="py-2 px-2 text-left font-semibold">First Invoice</th>
@@ -316,7 +320,7 @@
           </div>
         </section>
 
-        <!-- ==================== PAGE 2: TARGETS & TEAM ==================== -->
+        <!-- ==================== PAGE 2: TARGETS & TEAM (WHATSAPP READY) ==================== -->
         <section id="page-targets" class="hidden space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -337,7 +341,7 @@
             </div>
             <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
               <p class="text-xs font-medium text-slate-500">Total Achievement (MT)</p>
-              <p id="tgtTotalAch" class="text-2xl font-bold text-emerald-600 mt-1">0.00</p>
+              <p id="tgtTotalAch" class="text-2xl font-bold text-emerald-700 mt-1">0.00</p>
             </div>
             <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
               <p class="text-xs font-medium text-slate-500">Achievement %</p>
@@ -345,29 +349,59 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 xl:grid-cols-5 gap-6">
-            <div class="xl:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-              <h3 class="text-sm font-bold text-slate-900 mb-4">ASM / RSM Performance</h3>
-              <div id="asmRsmContainer" class="space-y-4"></div>
-            </div>
-
-            <div class="xl:col-span-3 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-              <h3 class="text-sm font-bold text-slate-900 mb-4">ASO / SSO Performance</h3>
+          <!-- Stacked Full-Width Neat Tables for WhatsApp Screenshots -->
+          <div class="space-y-6">
+            <!-- ASO / SSO Performance Table -->
+            <div class="bg-white rounded-xl border border-slate-300 shadow-sm overflow-hidden max-w-4xl">
+              <div class="px-4 py-2.5 bg-navy-900 text-white flex items-center justify-between">
+                <div>
+                  <h3 class="text-sm font-bold tracking-wide">ASO / SSO Performance</h3>
+                  <p id="asoSubtitle" class="text-[11px] text-slate-300">Kallatra Core LLP • Units in MT</p>
+                </div>
+                <span class="text-[11px] font-semibold bg-white/10 px-2.5 py-0.5 rounded-full text-slate-100" id="asoPeriodBadge">All Months</span>
+              </div>
               <div class="overflow-x-auto table-scroll">
-                <table class="w-full text-xs">
+                <table class="w-full text-xs wa-table border-collapse">
                   <thead>
-                    <tr class="text-left text-slate-500 border-b border-slate-200 bg-slate-50">
-                      <th class="py-2.5 px-2 font-semibold">Sales Person</th>
-                      <th class="py-2.5 px-2 font-semibold text-right">Target</th>
-                      <th class="py-2.5 px-2 font-semibold text-right text-rashmi">Rashmi</th>
-                      <th class="py-2.5 px-2 font-semibold text-right text-panther">Panther</th>
-                      <th class="py-2.5 px-2 font-semibold text-right text-others">Others</th>
-                      <th class="py-2.5 px-2 font-semibold text-right">Total</th>
-                      <th class="py-2.5 px-2 font-semibold text-right w-28">% Ach</th>
+                    <tr class="bg-slate-100 text-slate-700 border-b border-slate-300">
+                      <th class="py-2 px-3 text-left font-bold border-r">Sales Person</th>
+                      <th class="py-2 px-2.5 text-right font-bold border-r w-20">Target</th>
+                      <th class="py-2 px-2.5 text-right font-bold border-r text-rashmi w-20">Rashmi</th>
+                      <th class="py-2 px-2.5 text-right font-bold border-r text-panther w-20">Panther</th>
+                      <th class="py-2 px-2.5 text-right font-bold border-r text-others w-16">Others</th>
+                      <th class="py-2 px-2.5 text-right font-bold border-r text-slate-900 w-24">Total</th>
+                      <th class="py-2 px-3 text-right font-bold w-24">% Ach</th>
                     </tr>
                   </thead>
-                  <tbody id="asoTableBody" class="divide-y divide-slate-100"></tbody>
-                  <tfoot id="asoTableFoot" class="bg-slate-900 text-white font-semibold"></tfoot>
+                  <tbody id="asoTableBody" class="divide-y divide-slate-200"></tbody>
+                  <tfoot id="asoTableFoot" class="bg-slate-900 text-white font-bold"></tfoot>
+                </table>
+              </div>
+            </div>
+
+            <!-- ASM / RSM Performance Table -->
+            <div class="bg-white rounded-xl border border-slate-300 shadow-sm overflow-hidden max-w-4xl">
+              <div class="px-4 py-2.5 bg-navy-900 text-white flex items-center justify-between">
+                <div>
+                  <h3 class="text-sm font-bold tracking-wide">ASM / RSM Performance</h3>
+                  <p class="text-[11px] text-slate-300">Regional &amp; Area Rollup • Units in MT</p>
+                </div>
+                <span class="text-[11px] font-semibold bg-white/10 px-2.5 py-0.5 rounded-full text-slate-100" id="asmPeriodBadge">All Months</span>
+              </div>
+              <div class="overflow-x-auto table-scroll">
+                <table class="w-full text-xs wa-table border-collapse">
+                  <thead>
+                    <tr class="bg-slate-100 text-slate-700 border-b border-slate-300">
+                      <th class="py-2 px-3 text-left font-bold border-r">Manager (Role / Area)</th>
+                      <th class="py-2 px-2.5 text-right font-bold border-r w-20">Target</th>
+                      <th class="py-2 px-2.5 text-right font-bold border-r text-rashmi w-20">Rashmi</th>
+                      <th class="py-2 px-2.5 text-right font-bold border-r text-panther w-20">Panther</th>
+                      <th class="py-2 px-2.5 text-right font-bold border-r text-others w-16">Others</th>
+                      <th class="py-2 px-2.5 text-right font-bold border-r text-slate-900 w-24">Total</th>
+                      <th class="py-2 px-3 text-right font-bold w-24">% Ach</th>
+                    </tr>
+                  </thead>
+                  <tbody id="asmRsmTableBody" class="divide-y divide-slate-200"></tbody>
                 </table>
               </div>
             </div>
@@ -387,7 +421,7 @@
             </div>
             <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
               <p id="dmKpiRepeatLabel" class="text-xs font-medium text-slate-500">Repeat Accounts (2+ Months)</p>
-              <p id="dmKpiRepeat" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
+              <p id="dmKpiRepeat" class="text-2xl font-bold text-emerald-700 mt-1">0</p>
             </div>
           </div>
 
@@ -440,13 +474,13 @@
       <div id="targetModalBody" class="p-4 overflow-y-auto space-y-2.5 flex-1"></div>
       <div class="p-4 border-t border-slate-200 flex justify-end gap-2">
         <button onclick="closeTargetModal()" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
-        <button onclick="saveTargetsFromModal()" class="px-3 py-1.5 rounded-lg bg-rashmi hover:bg-rashmiDark text-white text-xs font-medium">Save Targets</button>
+        <button onclick="saveTargetsFromModal()" class="px-3 py-1.5 rounded-lg bg-rashmiChart hover:bg-rashmiDark text-white text-xs font-medium">Save Targets</button>
       </div>
     </div>
   </div>
 
   <script>
-    // ==================== STATE & DEFAULTS ====================
+    // ==================== STATE & DEFAULTS (EXACTLY 3,100 MT) ====================
     let rawData = [];
     let currentPage = 'overview';
     let newAcctTab = 'dealers';
@@ -459,41 +493,55 @@
       salesPerson: { options: [], selected: new Set(), lastIdx: null, allLabel: 'All Team', noneLabel: 'None (0)', format: v => v }
     };
 
+    // Total monthly target = 200+250+100+200+250+200+200+250+150+200+200+150+750 = 3,100 MT
+    // Note: Gigi, Judeson, Ameer/Malappuram are kept here for KPI/ASM rollup,
+    //       but hidden from the ASO/SSO Performance table.
     const DEFAULT_TARGETS = {
-      'Abdul Fathah': { label: 'Abdul Fathah (KSD)', target: 200 },
-      'Mithul': { label: 'Mithul (KNR)', target: 250 },
-      'Wayanad': { label: 'Wayanad', target: 100 },
-      'Sachin': { label: 'Sachin (CLT)', target: 200 },
-      'Ameer': { label: 'Ameer (Malappuram)', target: 250 },
-      'Jibin': { label: 'Jibin (PKD)', target: 200 },
-      'Amal': { label: 'Amal (TCR)', target: 200 },
-      'Sajil Jude': { label: 'Sajil Jude (EKM)', target: 250 },
-      'Vishnu': { label: 'Vishnu (IDK)', target: 150 },
-      'Nahas': { label: 'Nahas (KTM, PTA)', target: 200 },
-      'Saifudeen': { label: 'Saifudeen (ALP, PTA)', target: 200 },
-      'Ashiq': { label: 'Ashiq (KLM, PTA)', target: 150 },
-      'Gigi': { label: 'Gigi', target: 0 },
-      'Judeson': { label: 'Judeson', target: 0 },
-      'Direct': { label: 'Direct (All Kerala)', target: 750 }
+      'Abdul Fathah': { label: 'Abdul Fathah (KSD)', target: 200, showInAso: true },
+      'Mithul': { label: 'Mithul (KNR)', target: 250, showInAso: true },
+      'Wayanad': { label: 'Wayanad', target: 100, showInAso: true },
+      'Sachin': { label: 'Sachin (CLT)', target: 200, showInAso: true },
+      'Ameer': { label: 'Ameer (Malappuram)', target: 250, showInAso: false },
+      'Jibin': { label: 'Jibin (PKD)', target: 200, showInAso: true },
+      'Amal': { label: 'Amal (TCR)', target: 200, showInAso: true },
+      'Sajil Jude': { label: 'Sajil Jude (EKM)', target: 250, showInAso: true },
+      'Vishnu': { label: 'Vishnu (IDK)', target: 150, showInAso: true },
+      'Nahas': { label: 'Nahas (KTM, PTA)', target: 200, showInAso: true },
+      'Saifudeen': { label: 'Saifudeen (ALP, PTA)', target: 200, showInAso: true },
+      'Ashiq': { label: 'Ashiq (KLM, PTA)', target: 150, showInAso: true },
+      'Direct': { label: 'Direct (All Kerala)', target: 750, showInAso: true }
     };
 
     const ASM_RSM_GROUPS = [
       {
-        name: 'Gigi (RSM-North)',
+        name: 'Gigi (RSM — North)',
         target: 1400,
         members: ['Abdul Fathah', 'Kasargod', 'Mithul', 'Wayanad', 'Sachin', 'Ameer', 'Malappuram', 'Jibin', 'Amal', 'Thrissur', 'Gigi']
       },
       {
-        name: 'Judeson (RSM-South)',
+        name: 'Judeson (RSM — South)',
         target: 950,
         members: ['Sajil Jude', 'Vishnu', 'Pathanamthitta', 'Saifudeen', 'Nahas', 'Ashiq', 'Judeson']
       },
-      { name: 'Ameer (ASM)', target: 250, members: ['Ameer', 'Malappuram'] },
-      { name: 'Unni (ASM-CLT, WYD)', target: 0, members: ['Sachin', 'Wayanad'] },
-      { name: 'Rashid (ASM-KNR, KSD)', target: 0, members: ['Mithul', 'Abdul Fathah', 'Kasargod'] }
+      { name: 'Ameer (ASM — Malappuram)', target: 250, members: ['Ameer', 'Malappuram'] },
+      { name: 'Unni (ASM — CLT, WYD)', target: 300, members: ['Sachin', 'Wayanad'] },
+      { name: 'Rashid (ASM — KNR, KSD)', target: 450, members: ['Mithul', 'Abdul Fathah', 'Kasargod'] }
     ];
 
     let teamTargets = JSON.parse(JSON.stringify(DEFAULT_TARGETS));
+
+    // Cleanly merge saved targets and remove legacy duplicate keys (Malappuram, Thrissur, Gigi, Judeson)
+    function mergeTargets(saved) {
+      const merged = JSON.parse(JSON.stringify(DEFAULT_TARGETS));
+      if (saved && typeof saved === 'object') {
+        Object.keys(DEFAULT_TARGETS).forEach(k => {
+          if (saved[k] && typeof saved[k].target === 'number') {
+            merged[k].target = saved[k].target;
+          }
+        });
+      }
+      return merged;
+    }
 
     const SAMPLE_DATA = [
       { date: '2026-12-02', month: '2026-12', party: 'Star Steels And Cements', address: 'Manjeri Road, Malappuram', salesPerson: 'Ameer', product: 'Rashmi', rawProduct: 'Rashmi', qty: 42.58, channel: 'Retail' },
@@ -505,9 +553,6 @@
       { date: '2026-11-18', month: '2026-11', party: 'Viswas Steels', address: 'Nadathara, Thrissur', salesPerson: 'Amal', product: 'Rashmi', rawProduct: 'Rashmi', qty: 44.20, channel: 'RPJ' }
     ];
 
-    // Normalize ASO names:
-    //  - "Malappuram" -> "Ameer"
-    //  - "Thrissur" with invoice date >= "2026-08-24" -> "Amal"
     function normalizeSalesPerson(sp, dateStr) {
       const s = String(sp || 'Direct').trim();
       if (/^malappuram$/i.test(s)) return 'Ameer';
@@ -533,7 +578,6 @@
       return `${d}-${m}-${y}`;
     }
 
-    // Plugin to draw quantities & totals on Monthly Sales Trend stacked bars
     const stackedBarLabelsPlugin = {
       id: 'stackedBarLabels',
       afterDatasetsDraw(chart) {
@@ -574,7 +618,6 @@
       }
     };
 
-    // Plugin to draw value (MT) and % share directly inside each Channel Split donut slice
     const channelDonutLabelsPlugin = {
       id: 'channelDonutLabels',
       afterDatasetsDraw(chart) {
@@ -594,7 +637,7 @@
           const val = dataset.data[i];
           if (!val || val <= 0) return;
           const pct = (val / total) * 100;
-          if (pct < 4) return; // avoid crowding tiny slices
+          if (pct < 4) return;
           const pos = arc.tooltipPosition();
           ctx.fillStyle = '#FFFFFF';
           ctx.font = '700 11px Inter, sans-serif';
@@ -625,7 +668,7 @@
           const json = await res.json();
           if (Array.isArray(json.rows) && json.rows.length > 0) {
             rawData = applySalesPersonRules(json.rows);
-            if (json.targets) teamTargets = { ...DEFAULT_TARGETS, ...json.targets };
+            teamTargets = mergeTargets(json.targets);
             const lastDate = getLastInvoiceDateFormatted(rawData);
             statusEl.textContent = `Loaded sales_data.json (${rawData.length} rows) • Last invoice: ${lastDate}`;
             afterDataLoaded();
@@ -640,7 +683,7 @@
           const parsed = JSON.parse(cached);
           if (Array.isArray(parsed.rows) && parsed.rows.length > 0) {
             rawData = applySalesPersonRules(parsed.rows);
-            if (parsed.targets) teamTargets = { ...DEFAULT_TARGETS, ...parsed.targets };
+            teamTargets = mergeTargets(parsed.targets);
             const lastDate = getLastInvoiceDateFormatted(rawData);
             statusEl.textContent = `Loaded saved browser data (${rawData.length} rows) • Last invoice: ${lastDate}`;
             afterDataLoaded();
@@ -650,6 +693,7 @@
       }
 
       rawData = applySalesPersonRules(SAMPLE_DATA);
+      teamTargets = mergeTargets(null);
       statusEl.textContent = `Sample preview (${rawData.length} rows) • Last invoice: ${getLastInvoiceDateFormatted(rawData)}`;
       afterDataLoaded();
     }
@@ -764,6 +808,14 @@
 
     function getActiveMonthsCount() {
       return Math.max(0, filters.month.selected.size);
+    }
+
+    function getPeriodBadgeText() {
+      const f = filters.month;
+      if (f.selected.size === 0) return 'No Month';
+      if (f.selected.size === f.options.length) return 'All Months';
+      if (f.selected.size === 1) return formatMonth([...f.selected][0]);
+      return `${f.selected.size} Months Selected`;
     }
 
     function getFilteredData(ignoreMonth = false) {
@@ -882,7 +934,7 @@
           const json = JSON.parse(e.target.result);
           if (Array.isArray(json.rows)) {
             rawData = applySalesPersonRules(json.rows);
-            if (json.targets) teamTargets = { ...DEFAULT_TARGETS, ...json.targets };
+            teamTargets = mergeTargets(json.targets);
             localStorage.setItem('kallatra_sales_dashboard_v2', JSON.stringify({ rows: rawData, targets: teamTargets }));
             const lastDate = getLastInvoiceDateFormatted(rawData);
             document.getElementById('dataStatus').textContent = `Loaded ${file.name} (${rawData.length} rows) • Last invoice: ${lastDate}`;
@@ -932,7 +984,7 @@
 
       const titles = {
         overview: ['Sales Overview', 'FY 2026-27 • Panther, Rashmi & Others'],
-        targets: ['Targets & Team Performance', 'ASO/SSO, ASM & RSM Achievement'],
+        targets: ['Targets & Team Performance', 'WhatsApp-Ready Tables • ASO/SSO, ASM & RSM'],
         dealers: ['Dealer / Builder Matrix', 'Monthly activity heatmap & dormant tracker']
       };
       document.getElementById('pageTitle').textContent = titles[page][0];
@@ -1021,8 +1073,8 @@
           labels: mKeys.map(formatMonth),
           datasets: [
             { label: 'Rashmi', data: mKeys.map(m => +byMonth[m].Rashmi.toFixed(2)), backgroundColor: '#E3262E', maxBarThickness: 56, borderRadius: 2 },
-            { label: 'Panther', data: mKeys.map(m => +byMonth[m].Panther.toFixed(2)), backgroundColor: '#F97316', maxBarThickness: 56, borderRadius: 2 },
-            { label: 'Others', data: mKeys.map(m => +byMonth[m].Others.toFixed(2)), backgroundColor: '#0D9488', maxBarThickness: 56, borderRadius: 2 }
+            { label: 'Panther', data: mKeys.map(m => +byMonth[m].Panther.toFixed(2)), backgroundColor: '#EA580C', maxBarThickness: 56, borderRadius: 2 },
+            { label: 'Others', data: mKeys.map(m => +byMonth[m].Others.toFixed(2)), backgroundColor: '#0F766E', maxBarThickness: 56, borderRadius: 2 }
           ]
         },
         options: {
@@ -1046,7 +1098,7 @@
       const chItems = [
         { label: 'Retail (RP)', val: chMap.Retail, color: '#0F172A' },
         { label: 'RPJ', val: chMap.RPJ, color: '#E3262E' },
-        { label: 'Project (PJ)', val: chMap.Project, color: '#F97316' }
+        { label: 'Project (PJ)', val: chMap.Project, color: '#EA580C' }
       ];
       destroyChart('channelDonut');
       charts.channelDonut = new Chart(document.getElementById('channelDonutChart'), {
@@ -1125,21 +1177,21 @@
         <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
           <div>
             <p class="font-bold text-slate-900">Direct Sales</p>
-            <p class="text-[10px] text-slate-500">R: ${fmt(directR)} • P: ${fmt(directP)} • O: ${fmt(directO)}</p>
+            <p class="text-[10px] text-slate-600">R: ${fmt(directR)} • P: ${fmt(directP)} • O: ${fmt(directO)}</p>
           </div>
           <div class="text-right">
             <p class="font-bold text-slate-900">${fmt(directTotal)} MT</p>
-            <p class="text-[10px] text-slate-500">${directPct.toFixed(1)}%</p>
+            <p class="text-[10px] text-slate-600">${directPct.toFixed(1)}%</p>
           </div>
         </div>
-        <div class="p-2.5 rounded-lg bg-red-50/60 border border-red-100 flex items-center justify-between">
+        <div class="p-2.5 rounded-lg bg-red-50/70 border border-red-200 flex items-center justify-between">
           <div>
             <p class="font-bold text-rashmi">Team Sales</p>
-            <p class="text-[10px] text-slate-500">R: ${fmt(teamR)} • P: ${fmt(teamP)} • O: ${fmt(teamO)}</p>
+            <p class="text-[10px] text-slate-600">R: ${fmt(teamR)} • P: ${fmt(teamP)} • O: ${fmt(teamO)}</p>
           </div>
           <div class="text-right">
             <p class="font-bold text-rashmi">${fmt(teamTotal)} MT</p>
-            <p class="text-[10px] text-slate-500">${teamPct.toFixed(1)}%</p>
+            <p class="text-[10px] text-slate-600">${teamPct.toFixed(1)}%</p>
           </div>
         </div>
       `;
@@ -1198,90 +1250,115 @@
         : `<tr><td colspan="4" class="py-6 text-center text-slate-400">No new accounts in selected period.</td></tr>`;
     }
 
-    // ==================== PAGE 2: TARGETS & TEAM ====================
+    // ==================== PAGE 2: TARGETS & TEAM (WHATSAPP READY) ====================
+    function pctBadgeClass(pct) {
+      if (pct === null) return 'text-slate-400';
+      if (pct >= 70) return 'bg-emerald-100 text-emerald-800';
+      if (pct >= 40) return 'bg-amber-100 text-amber-800';
+      return 'bg-red-100 text-red-800';
+    }
+
     function renderTargets() {
       const rows = rawData.filter(r => filters.month.selected.has(r.month));
       const monthMultiplier = getActiveMonthsCount();
+      const periodText = getPeriodBadgeText();
+
+      document.getElementById('asoPeriodBadge').textContent = periodText;
+      document.getElementById('asmPeriodBadge').textContent = periodText;
+      document.getElementById('asoSubtitle').textContent = `Kallatra Core LLP • Units in MT • Last invoice: ${getLastInvoiceDateFormatted(rawData)}`;
 
       const bySP = {};
       rows.forEach(r => {
-        if (!bySP[r.salesPerson]) bySP[r.salesPerson] = { Rashmi: 0, Panther: 0, Others: 0, total: 0 };
-        bySP[r.salesPerson][r.product] += r.qty;
-        bySP[r.salesPerson].total += r.qty;
+        // Combine Kasargod into Abdul Fathah and Malappuram into Ameer
+        let spKey = r.salesPerson;
+        if (spKey === 'Kasargod') spKey = 'Abdul Fathah';
+        else if (spKey === 'Malappuram') spKey = 'Ameer';
+
+        if (!bySP[spKey]) bySP[spKey] = { Rashmi: 0, Panther: 0, Others: 0, total: 0 };
+        bySP[spKey][r.product] += r.qty;
+        bySP[spKey].total += r.qty;
       });
 
-      let sumTarget = 0, sumR = 0, sumP = 0, sumO = 0, sumT = 0;
-      const asoHtml = Object.entries(teamTargets).map(([key, cfg]) => {
-        const d = bySP[key] || { Rashmi: 0, Panther: 0, Others: 0, total: 0 };
-        const tVal = (Number(cfg.target) || 0) * monthMultiplier;
-        const pct = tVal > 0 ? (d.total / tVal) * 100 : null;
-        sumTarget += tVal;
-        sumR += d.Rashmi;
-        sumP += d.Panther;
-        sumO += d.Others;
-        sumT += d.total;
+      // Overall totals across ALL 3,100 MT (including Ameer/Malappuram & Gigi/Judeson direct sales)
+      let grandTarget = 0;
+      Object.values(teamTargets).forEach(cfg => { grandTarget += (Number(cfg.target) || 0) * monthMultiplier; });
+      let grandR = 0, grandP = 0, grandO = 0, grandT = 0;
+      rows.forEach(r => {
+        if (r.product === 'Rashmi') grandR += r.qty;
+        else if (r.product === 'Panther') grandP += r.qty;
+        else grandO += r.qty;
+        grandT += r.qty;
+      });
 
-        const barColor = pct === null ? 'bg-slate-300' : pct >= 70 ? 'bg-emerald-500' : pct >= 40 ? 'bg-amber-500' : 'bg-rashmi';
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="py-2 px-2 font-medium text-slate-800">${cfg.label}</td>
-            <td class="py-2 px-2 text-right text-slate-600">${tVal ? tVal.toLocaleString() : '-'}</td>
-            <td class="py-2 px-2 text-right text-rashmi">${d.Rashmi ? fmt(d.Rashmi) : '-'}</td>
-            <td class="py-2 px-2 text-right text-panther">${d.Panther ? fmt(d.Panther) : '-'}</td>
-            <td class="py-2 px-2 text-right text-others">${d.Others ? fmt(d.Others) : '-'}</td>
-            <td class="py-2 px-2 text-right font-bold text-slate-900">${fmt(d.total)}</td>
-            <td class="py-2 px-2 text-right">
-              ${pct === null ? '<span class="text-slate-400">-</span>' : `
-                <div class="text-[11px] font-semibold text-slate-700">${pct.toFixed(1)}%</div>
-                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden mt-0.5">
-                  <div class="${barColor} h-full" style="width:${Math.min(pct, 100)}%"></div>
-                </div>
-              `}
-            </td>
-          </tr>
-        `;
-      }).join('');
+      // ASO / SSO Performance Table (Excludes Gigi, Judeson, Ameer/Malappuram; single Amal row)
+      let asoTargetSum = 0, asoR = 0, asoP = 0, asoO = 0, asoT = 0;
+      const asoHtml = Object.entries(teamTargets)
+        .filter(([, cfg]) => cfg.showInAso)
+        .map(([key, cfg], idx) => {
+          const d = bySP[key] || { Rashmi: 0, Panther: 0, Others: 0, total: 0 };
+          const tVal = (Number(cfg.target) || 0) * monthMultiplier;
+          const pct = tVal > 0 ? (d.total / tVal) * 100 : null;
+          asoTargetSum += tVal;
+          asoR += d.Rashmi;
+          asoP += d.Panther;
+          asoO += d.Others;
+          asoT += d.total;
+
+          const rowBg = idx % 2 === 1 ? 'bg-slate-50/70' : 'bg-white';
+          return `
+            <tr class="${rowBg}">
+              <td class="py-2 px-3 font-semibold text-slate-900 border-r whitespace-nowrap">${cfg.label}</td>
+              <td class="py-2 px-2.5 text-right font-medium text-slate-700 border-r">${tVal ? tVal.toLocaleString() : '-'}</td>
+              <td class="py-2 px-2.5 text-right font-semibold text-rashmi border-r">${d.Rashmi ? fmt(d.Rashmi) : '-'}</td>
+              <td class="py-2 px-2.5 text-right font-semibold text-panther border-r">${d.Panther ? fmt(d.Panther) : '-'}</td>
+              <td class="py-2 px-2.5 text-right font-semibold text-others border-r">${d.Others ? fmt(d.Others) : '-'}</td>
+              <td class="py-2 px-2.5 text-right font-bold text-slate-900 border-r">${fmt(d.total)}</td>
+              <td class="py-2 px-3 text-right">
+                ${pct === null ? '<span class="text-slate-400">-</span>' : `<span class="inline-block px-2 py-0.5 rounded font-bold text-[11px] ${pctBadgeClass(pct)}">${pct.toFixed(1)}%</span>`}
+              </td>
+            </tr>
+          `;
+        }).join('');
 
       document.getElementById('asoTableBody').innerHTML = asoHtml;
       document.getElementById('asoTableFoot').innerHTML = `
         <tr>
-          <td class="py-2.5 px-2">Total (${monthMultiplier} mo.)</td>
-          <td class="py-2.5 px-2 text-right">${sumTarget.toLocaleString()}</td>
-          <td class="py-2.5 px-2 text-right">${fmt(sumR)}</td>
-          <td class="py-2.5 px-2 text-right">${fmt(sumP)}</td>
-          <td class="py-2.5 px-2 text-right">${fmt(sumO)}</td>
-          <td class="py-2.5 px-2 text-right">${fmt(sumT)}</td>
-          <td class="py-2.5 px-2 text-right">${sumTarget ? ((sumT / sumTarget) * 100).toFixed(2) + '%' : '-'}</td>
+          <td class="py-2.5 px-3 border-r border-slate-700">Total (incl. ASM/RSM)</td>
+          <td class="py-2.5 px-2.5 text-right border-r border-slate-700">${grandTarget.toLocaleString()}</td>
+          <td class="py-2.5 px-2.5 text-right border-r border-slate-700">${fmt(grandR)}</td>
+          <td class="py-2.5 px-2.5 text-right border-r border-slate-700">${fmt(grandP)}</td>
+          <td class="py-2.5 px-2.5 text-right border-r border-slate-700">${fmt(grandO)}</td>
+          <td class="py-2.5 px-2.5 text-right border-r border-slate-700">${fmt(grandT)}</td>
+          <td class="py-2.5 px-3 text-right">${grandTarget ? ((grandT / grandTarget) * 100).toFixed(2) + '%' : '-'}</td>
         </tr>
       `;
 
-      document.getElementById('tgtTotalTarget').textContent = sumTarget.toLocaleString();
-      document.getElementById('tgtTotalAch').textContent = fmt(sumT);
-      document.getElementById('tgtTotalPct').textContent = sumTarget ? ((sumT / sumTarget) * 100).toFixed(2) + '%' : '0.00%';
+      document.getElementById('tgtTotalTarget').textContent = grandTarget.toLocaleString();
+      document.getElementById('tgtTotalAch').textContent = fmt(grandT);
+      document.getElementById('tgtTotalPct').textContent = grandTarget ? ((grandT / grandTarget) * 100).toFixed(2) + '%' : '0.00%';
 
-      document.getElementById('asmRsmContainer').innerHTML = ASM_RSM_GROUPS.map(g => {
-        let total = 0, r = 0, p = 0;
+      // ASM / RSM Performance Table (WhatsApp Ready)
+      document.getElementById('asmRsmTableBody').innerHTML = ASM_RSM_GROUPS.map((g, idx) => {
+        let r = 0, p = 0, o = 0, total = 0;
         g.members.forEach(m => {
           const d = bySP[m];
-          if (d) { total += d.total; r += d.Rashmi; p += d.Panther; }
+          if (d) { r += d.Rashmi; p += d.Panther; o += d.Others; total += d.total; }
         });
         const tVal = g.target * monthMultiplier;
         const pct = tVal > 0 ? (total / tVal) * 100 : null;
-        const barColor = pct === null ? 'bg-slate-400' : pct >= 60 ? 'bg-emerald-500' : pct >= 35 ? 'bg-amber-500' : 'bg-rashmi';
+        const rowBg = idx % 2 === 1 ? 'bg-slate-50/70' : 'bg-white';
         return `
-          <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50/70">
-            <div class="flex items-center justify-between text-xs mb-1.5">
-              <span class="font-bold text-slate-900">${g.name}</span>
-              <span class="font-semibold text-slate-700">${fmt(total)}${tVal ? ` / ${tVal.toLocaleString()} (${pct.toFixed(1)}%)` : ''}</span>
-            </div>
-            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mb-1.5">
-              <div class="${barColor} h-full" style="width:${pct ? Math.min(pct, 100) : 100}%"></div>
-            </div>
-            <div class="flex items-center gap-3 text-[11px] text-slate-500">
-              <span>Rashmi: <strong class="text-rashmi">${fmt(r)}</strong></span>
-              <span>Panther: <strong class="text-panther">${fmt(p)}</strong></span>
-            </div>
-          </div>
+          <tr class="${rowBg}">
+            <td class="py-2.5 px-3 font-semibold text-slate-900 border-r whitespace-nowrap">${g.name}</td>
+            <td class="py-2.5 px-2.5 text-right font-medium text-slate-700 border-r">${tVal ? tVal.toLocaleString() : '-'}</td>
+            <td class="py-2.5 px-2.5 text-right font-semibold text-rashmi border-r">${r ? fmt(r) : '-'}</td>
+            <td class="py-2.5 px-2.5 text-right font-semibold text-panther border-r">${p ? fmt(p) : '-'}</td>
+            <td class="py-2.5 px-2.5 text-right font-semibold text-others border-r">${o ? fmt(o) : '-'}</td>
+            <td class="py-2.5 px-2.5 text-right font-bold text-slate-900 border-r">${fmt(total)}</td>
+            <td class="py-2.5 px-3 text-right">
+              ${pct === null ? '<span class="text-slate-400">-</span>' : `<span class="inline-block px-2 py-0.5 rounded font-bold text-[11px] ${pctBadgeClass(pct)}">${pct.toFixed(1)}%</span>`}
+            </td>
+          </tr>
         `;
       }).join('');
     }
