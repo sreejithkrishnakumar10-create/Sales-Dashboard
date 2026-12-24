@@ -99,7 +99,7 @@
           <input type="file" id="jsonInput" accept=".json" class="hidden" onchange="handleJsonUpload(event)" />
         </label>
 
-        <div id="dataStatus" class="text-[10px] text-slate-400 px-1 pt-1 leading-tight">
+        <div id="dataStatus" class="text-[10px] text-slate-400 px-1 pt-1 leading-relaxed">
           Loading data...
         </div>
       </div>
@@ -270,12 +270,11 @@
                 <canvas id="monthlyTrendChart"></canvas>
               </div>
             </div>
-            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-              <h3 class="text-sm font-bold text-slate-900 mb-4">Channel Split (MT &amp; %)</h3>
-              <div class="h-56 flex items-center justify-center">
+            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col">
+              <h3 class="text-sm font-bold text-slate-900 mb-3">Channel Split (MT &amp; %)</h3>
+              <div class="h-64 flex items-center justify-center flex-1">
                 <canvas id="channelDonutChart"></canvas>
               </div>
-              <div id="channelSplitLegend" class="mt-3 space-y-1.5 text-xs"></div>
             </div>
           </div>
 
@@ -285,7 +284,6 @@
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div>
                   <h3 class="text-sm font-bold text-slate-900">New Accounts First Invoiced This FY</h3>
-                  <p class="text-[11px] text-slate-500">First-ever invoice in the dataset falls inside the selected month(s)</p>
                 </div>
                 <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
                   <button type="button" onclick="setNewAcctTab('dealers')" id="newTabDealers" class="px-2.5 py-1 rounded-md font-medium bg-white text-slate-900 shadow-sm">New Dealers (<span id="newDealersCount">0</span>)</button>
@@ -466,9 +464,9 @@
       'Mithul': { label: 'Mithul (KNR)', target: 250 },
       'Wayanad': { label: 'Wayanad', target: 100 },
       'Sachin': { label: 'Sachin (CLT)', target: 200 },
-      'Malappuram': { label: 'Malappuram', target: 250 },
+      'Ameer': { label: 'Ameer (Malappuram)', target: 250 },
       'Jibin': { label: 'Jibin (PKD)', target: 200 },
-      'Thrissur': { label: 'Amal (TCR)', target: 200 },
+      'Amal': { label: 'Amal (TCR)', target: 200 },
       'Sajil Jude': { label: 'Sajil Jude (EKM)', target: 250 },
       'Vishnu': { label: 'Vishnu (IDK)', target: 150 },
       'Nahas': { label: 'Nahas (KTM, PTA)', target: 200 },
@@ -483,14 +481,14 @@
       {
         name: 'Gigi (RSM-North)',
         target: 1400,
-        members: ['Abdul Fathah', 'Kasargod', 'Mithul', 'Wayanad', 'Sachin', 'Malappuram', 'Ameer', 'Jibin', 'Thrissur', 'Gigi']
+        members: ['Abdul Fathah', 'Kasargod', 'Mithul', 'Wayanad', 'Sachin', 'Ameer', 'Malappuram', 'Jibin', 'Amal', 'Thrissur', 'Gigi']
       },
       {
         name: 'Judeson (RSM-South)',
         target: 950,
         members: ['Sajil Jude', 'Vishnu', 'Pathanamthitta', 'Saifudeen', 'Nahas', 'Ashiq', 'Judeson']
       },
-      { name: 'Ameer (ASM)', target: 250, members: ['Malappuram', 'Ameer'] },
+      { name: 'Ameer (ASM)', target: 250, members: ['Ameer', 'Malappuram'] },
       { name: 'Unni (ASM-CLT, WYD)', target: 0, members: ['Sachin', 'Wayanad'] },
       { name: 'Rashid (ASM-KNR, KSD)', target: 0, members: ['Mithul', 'Abdul Fathah', 'Kasargod'] }
     ];
@@ -498,15 +496,44 @@
     let teamTargets = JSON.parse(JSON.stringify(DEFAULT_TARGETS));
 
     const SAMPLE_DATA = [
-      { date: '2026-12-02', month: '2026-12', party: 'Star Steels And Cements', address: 'Manjeri Road, Malappuram', salesPerson: 'Malappuram', product: 'Rashmi', rawProduct: 'Rashmi', qty: 42.58, channel: 'Retail' },
-      { date: '2026-12-04', month: '2026-12', party: 'Universal Build Mart', address: 'Othukungal, Malappuram', salesPerson: 'Malappuram', product: 'Panther', rawProduct: 'Panther', qty: 37.89, channel: 'RPJ' },
+      { date: '2026-12-02', month: '2026-12', party: 'Star Steels And Cements', address: 'Manjeri Road, Malappuram', salesPerson: 'Ameer', product: 'Rashmi', rawProduct: 'Rashmi', qty: 42.58, channel: 'Retail' },
+      { date: '2026-12-04', month: '2026-12', party: 'Universal Build Mart', address: 'Othukungal, Malappuram', salesPerson: 'Ameer', product: 'Panther', rawProduct: 'Panther', qty: 37.89, channel: 'RPJ' },
       { date: '2026-12-06', month: '2026-12', party: 'Star Agencies', address: 'Pazhamthottam, Ernakulam', salesPerson: 'Sajil Jude', product: 'Rashmi', rawProduct: 'Rashmi', qty: 32.60, channel: 'Retail' },
       { date: '2026-12-08', month: '2026-12', party: 'Allcare Builders & Traders', address: 'Palakkad Road, Palakkad', salesPerson: 'Direct', product: 'Panther', rawProduct: 'Panther', qty: 112.40, channel: 'Project' },
-      { date: '2026-12-10', month: '2026-12', party: 'Viswas Steels', address: 'Nadathara, Thrissur', salesPerson: 'Thrissur', product: 'Rashmi', rawProduct: 'Rashmi', qty: 68.55, channel: 'Retail' },
-      { date: '2026-11-12', month: '2026-11', party: 'Star Steels And Cements', address: 'Manjeri Road, Malappuram', salesPerson: 'Malappuram', product: 'Panther', rawProduct: 'Panther', qty: 35.10, channel: 'Retail' },
-      { date: '2026-11-18', month: '2026-11', party: 'Viswas Steels', address: 'Nadathara, Thrissur', salesPerson: 'Thrissur', product: 'Rashmi', rawProduct: 'Rashmi', qty: 44.20, channel: 'RPJ' }
+      { date: '2026-12-10', month: '2026-12', party: 'Viswas Steels', address: 'Nadathara, Thrissur', salesPerson: 'Amal', product: 'Rashmi', rawProduct: 'Rashmi', qty: 68.55, channel: 'Retail' },
+      { date: '2026-11-12', month: '2026-11', party: 'Star Steels And Cements', address: 'Manjeri Road, Malappuram', salesPerson: 'Ameer', product: 'Panther', rawProduct: 'Panther', qty: 35.10, channel: 'Retail' },
+      { date: '2026-11-18', month: '2026-11', party: 'Viswas Steels', address: 'Nadathara, Thrissur', salesPerson: 'Amal', product: 'Rashmi', rawProduct: 'Rashmi', qty: 44.20, channel: 'RPJ' }
     ];
 
+    // Normalize ASO names:
+    //  - "Malappuram" -> "Ameer"
+    //  - "Thrissur" with invoice date >= "2026-08-24" -> "Amal"
+    function normalizeSalesPerson(sp, dateStr) {
+      const s = String(sp || 'Direct').trim();
+      if (/^malappuram$/i.test(s)) return 'Ameer';
+      if (/^thrissur$/i.test(s) && dateStr && dateStr >= '2026-08-24') return 'Amal';
+      return s;
+    }
+
+    function applySalesPersonRules(rows) {
+      return rows.map(r => ({
+        ...r,
+        salesPerson: normalizeSalesPerson(r.salesPerson, r.date)
+      }));
+    }
+
+    function getLastInvoiceDateFormatted(rows) {
+      if (!rows || rows.length === 0) return 'N/A';
+      let maxDate = '';
+      for (const r of rows) {
+        if (r.date && r.date > maxDate) maxDate = r.date;
+      }
+      if (!maxDate) return 'N/A';
+      const [y, m, d] = maxDate.split('-');
+      return `${d}-${m}-${y}`;
+    }
+
+    // Plugin to draw quantities & totals on Monthly Sales Trend stacked bars
     const stackedBarLabelsPlugin = {
       id: 'stackedBarLabels',
       afterDatasetsDraw(chart) {
@@ -547,6 +574,38 @@
       }
     };
 
+    // Plugin to draw value (MT) and % share directly inside each Channel Split donut slice
+    const channelDonutLabelsPlugin = {
+      id: 'channelDonutLabels',
+      afterDatasetsDraw(chart) {
+        if (chart.canvas.id !== 'channelDonutChart') return;
+        const { ctx, data } = chart;
+        const dataset = data.datasets[0];
+        if (!dataset) return;
+        const total = dataset.data.reduce((a, b) => a + b, 0);
+        if (!total) return;
+
+        const meta = chart.getDatasetMeta(0);
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        meta.data.forEach((arc, i) => {
+          const val = dataset.data[i];
+          if (!val || val <= 0) return;
+          const pct = (val / total) * 100;
+          if (pct < 4) return; // avoid crowding tiny slices
+          const pos = arc.tooltipPosition();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '700 11px Inter, sans-serif';
+          ctx.fillText(`${val >= 100 ? Math.round(val).toLocaleString('en-IN') : val.toFixed(1)} MT`, pos.x, pos.y - 6);
+          ctx.font = '600 10px Inter, sans-serif';
+          ctx.fillText(`${pct.toFixed(1)}%`, pos.x, pos.y + 7);
+        });
+        ctx.restore();
+      }
+    };
+
     // ==================== INIT ====================
     document.addEventListener('DOMContentLoaded', () => {
       lucide.createIcons();
@@ -565,9 +624,10 @@
         if (res.ok) {
           const json = await res.json();
           if (Array.isArray(json.rows) && json.rows.length > 0) {
-            rawData = json.rows;
-            if (json.targets) teamTargets = json.targets;
-            statusEl.textContent = `Loaded sales_data.json (${rawData.length} rows)`;
+            rawData = applySalesPersonRules(json.rows);
+            if (json.targets) teamTargets = { ...DEFAULT_TARGETS, ...json.targets };
+            const lastDate = getLastInvoiceDateFormatted(rawData);
+            statusEl.textContent = `Loaded sales_data.json (${rawData.length} rows) • Last invoice: ${lastDate}`;
             afterDataLoaded();
             return;
           }
@@ -579,17 +639,18 @@
         try {
           const parsed = JSON.parse(cached);
           if (Array.isArray(parsed.rows) && parsed.rows.length > 0) {
-            rawData = parsed.rows;
-            if (parsed.targets) teamTargets = parsed.targets;
-            statusEl.textContent = `Loaded saved browser data (${rawData.length} rows)`;
+            rawData = applySalesPersonRules(parsed.rows);
+            if (parsed.targets) teamTargets = { ...DEFAULT_TARGETS, ...parsed.targets };
+            const lastDate = getLastInvoiceDateFormatted(rawData);
+            statusEl.textContent = `Loaded saved browser data (${rawData.length} rows) • Last invoice: ${lastDate}`;
             afterDataLoaded();
             return;
           }
         } catch (e) {}
       }
 
-      rawData = SAMPLE_DATA;
-      statusEl.textContent = 'Sample preview. Upload Excel to load full report.';
+      rawData = applySalesPersonRules(SAMPLE_DATA);
+      statusEl.textContent = `Sample preview (${rawData.length} rows) • Last invoice: ${getLastInvoiceDateFormatted(rawData)}`;
       afterDataLoaded();
     }
 
@@ -745,7 +806,6 @@
         if (!isNaN(parsed)) d = parsed;
       }
       if (!d) return '';
-      // Local getters prevent IST (UTC+5:30) from shifting midnight back to the previous day
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
@@ -772,7 +832,7 @@
               month: dateStr.slice(0, 7),
               party: String(r['Particulars'] || 'Unknown').trim(),
               address: String(r['Buyer Address'] || '').trim(),
-              salesPerson: String(r['Sales Person'] || 'Direct').trim(),
+              salesPerson: normalizeSalesPerson(r['Sales Person'], dateStr),
               product: normalizeProduct(r['Product']),
               rawProduct: String(r['Product'] || '').trim(),
               qty: Math.round(qty * 100) / 100,
@@ -787,7 +847,8 @@
 
           rawData = parsedRows;
           localStorage.setItem('kallatra_sales_dashboard_v2', JSON.stringify({ rows: rawData, targets: teamTargets }));
-          document.getElementById('dataStatus').textContent = `Uploaded ${file.name} (${rawData.length} rows)`;
+          const lastDate = getLastInvoiceDateFormatted(rawData);
+          document.getElementById('dataStatus').textContent = `Uploaded ${file.name} (${rawData.length} rows) • Last invoice: ${lastDate}`;
           afterDataLoaded();
         } catch (err) {
           alert('Error reading Excel file: ' + err.message);
@@ -820,10 +881,11 @@
         try {
           const json = JSON.parse(e.target.result);
           if (Array.isArray(json.rows)) {
-            rawData = json.rows;
-            if (json.targets) teamTargets = json.targets;
+            rawData = applySalesPersonRules(json.rows);
+            if (json.targets) teamTargets = { ...DEFAULT_TARGETS, ...json.targets };
             localStorage.setItem('kallatra_sales_dashboard_v2', JSON.stringify({ rows: rawData, targets: teamTargets }));
-            document.getElementById('dataStatus').textContent = `Loaded ${file.name} (${rawData.length} rows)`;
+            const lastDate = getLastInvoiceDateFormatted(rawData);
+            document.getElementById('dataStatus').textContent = `Loaded ${file.name} (${rawData.length} rows) • Last invoice: ${lastDate}`;
             afterDataLoaded();
           } else {
             alert('Invalid sales_data.json format.');
@@ -989,6 +1051,7 @@
       destroyChart('channelDonut');
       charts.channelDonut = new Chart(document.getElementById('channelDonutChart'), {
         type: 'doughnut',
+        plugins: [channelDonutLabelsPlugin],
         data: {
           labels: chItems.map(i => i.label),
           datasets: [{
@@ -1001,9 +1064,12 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          cutout: '62%',
+          cutout: '46%',
           plugins: {
-            legend: { display: false },
+            legend: {
+              position: 'bottom',
+              labels: { boxWidth: 11, font: { size: 11, weight: '600' }, padding: 14 }
+            },
             tooltip: {
               callbacks: {
                 label: ctx => {
@@ -1015,17 +1081,6 @@
           }
         }
       });
-      document.getElementById('channelSplitLegend').innerHTML = chItems.map(i => {
-        const pct = chTotal ? ((i.val / chTotal) * 100).toFixed(1) : '0.0';
-        return `
-          <div class="flex items-center justify-between py-1 border-b border-slate-100 last:border-0">
-            <span class="flex items-center gap-2 text-slate-700 font-medium">
-              <span class="w-2.5 h-2.5 rounded-sm" style="background:${i.color}"></span>${i.label}
-            </span>
-            <span class="font-semibold text-slate-900">${fmt(i.val)} MT <span class="text-slate-500 font-normal">(${pct}%)</span></span>
-          </div>
-        `;
-      }).join('');
 
       renderNewAccountsTable();
 
