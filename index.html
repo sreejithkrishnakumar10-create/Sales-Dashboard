@@ -479,18 +479,15 @@
       'Direct': { label: 'Direct (All Kerala)', target: 750 }
     };
 
-    // Updated RSM / ASM rollups per exact district/ASO mapping
     const ASM_RSM_GROUPS = [
       {
         name: 'Gigi (RSM-North)',
         target: 1400,
-        // Kasargod, Kannur, Wayanad, Calicut, Malappuram, Palakkad, Amal (TCR), Gigi
         members: ['Abdul Fathah', 'Kasargod', 'Mithul', 'Wayanad', 'Sachin', 'Malappuram', 'Ameer', 'Jibin', 'Thrissur', 'Gigi']
       },
       {
         name: 'Judeson (RSM-South)',
         target: 950,
-        // Ernakulam, Idukki, Pathanamthitta, Alappuzha, Kottayam, Kollam, Judeson
         members: ['Sajil Jude', 'Vishnu', 'Pathanamthitta', 'Saifudeen', 'Nahas', 'Ashiq', 'Judeson']
       },
       { name: 'Ameer (ASM)', target: 250, members: ['Malappuram', 'Ameer'] },
@@ -718,7 +715,7 @@
       });
     }
 
-    // ==================== EXCEL & JSON HANDLERS ====================
+    // ==================== EXCEL & JSON HANDLERS (TIMEZONE FIXED) ====================
     function normalizeProduct(p) {
       const s = String(p || '').trim();
       if (/^rashmi$/i.test(s)) return 'Rashmi';
@@ -734,14 +731,25 @@
     }
 
     function parseExcelDate(val) {
-      if (val instanceof Date && !isNaN(val)) return val.toISOString().slice(0, 10);
-      if (typeof val === 'number') {
-        const d = new Date(Math.round((val - 25569) * 86400 * 1000));
-        return d.toISOString().slice(0, 10);
+      let d = null;
+      if (val instanceof Date && !isNaN(val)) {
+        d = val;
+      } else if (typeof val === 'number') {
+        d = new Date(Math.round((val - 25569) * 86400 * 1000));
+        const y = d.getUTCFullYear();
+        const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+        const day = String(d.getUTCDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      } else {
+        const parsed = new Date(String(val));
+        if (!isNaN(parsed)) d = parsed;
       }
-      const parsed = new Date(String(val));
-      if (!isNaN(parsed)) return parsed.toISOString().slice(0, 10);
-      return '';
+      if (!d) return '';
+      // Local getters prevent IST (UTC+5:30) from shifting midnight back to the previous day
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
     }
 
     function handleExcelUpload(event) {
@@ -851,7 +859,6 @@
         btn.classList.toggle('active', btn.dataset.page === page);
       });
 
-      // On Targets & Team page, keep ONLY the Month filter visible
       document.querySelectorAll('[data-filter-wrapper]').forEach(el => {
         const key = el.getAttribute('data-filter-wrapper');
         if (page === 'targets' && key !== 'month') {
@@ -938,7 +945,6 @@
       document.getElementById('kpiDistinctDealers').textContent = distinctDealers.size.toLocaleString();
       document.getElementById('kpiProjectCustomers').textContent = distinctProjects.size.toLocaleString();
 
-      // Monthly Trend
       const byMonth = {};
       rows.forEach(r => {
         if (!byMonth[r.month]) byMonth[r.month] = { Rashmi: 0, Panther: 0, Others: 0 };
@@ -972,7 +978,6 @@
         }
       });
 
-      // Channel Split Donut
       const chMap = { Retail: 0, RPJ: 0, Project: 0 };
       rows.forEach(r => { chMap[r.channel] = (chMap[r.channel] || 0) + r.qty; });
       const chTotal = chMap.Retail + chMap.RPJ + chMap.Project;
@@ -1024,7 +1029,6 @@
 
       renderNewAccountsTable();
 
-      // Direct vs Team Sales
       const teamTotal = Math.max(0, total - directTotal);
       const teamR = Math.max(0, rashmi - directR);
       const teamP = Math.max(0, panther - directP);
@@ -1141,7 +1145,6 @@
 
     // ==================== PAGE 2: TARGETS & TEAM ====================
     function renderTargets() {
-      // Only filter by Month on Targets & Team page
       const rows = rawData.filter(r => filters.month.selected.has(r.month));
       const monthMultiplier = getActiveMonthsCount();
 
