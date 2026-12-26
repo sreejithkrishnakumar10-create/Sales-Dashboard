@@ -1,73 +1,70 @@
 {
-  "updatedAt": "2026-12-24T11:00:03.235Z",
+  "updatedAt": "2026-12-26T04:53:40.986Z",
   "targets": {
     "Abdul Fathah": {
       "label": "Abdul Fathah (KSD)",
-      "target": 200
+      "target": 200,
+      "showInAso": true
     },
     "Mithul": {
       "label": "Mithul (KNR)",
-      "target": 250
+      "target": 250,
+      "showInAso": true
     },
     "Wayanad": {
       "label": "Wayanad",
-      "target": 100
+      "target": 100,
+      "showInAso": true
     },
     "Sachin": {
       "label": "Sachin (CLT)",
-      "target": 200
+      "target": 200,
+      "showInAso": true
     },
     "Ameer": {
       "label": "Ameer (Malappuram)",
-      "target": 250
+      "target": 250,
+      "showInAso": false
     },
     "Jibin": {
       "label": "Jibin (PKD)",
-      "target": 200
+      "target": 200,
+      "showInAso": true
     },
     "Amal": {
       "label": "Amal (TCR)",
-      "target": 200
+      "target": 200,
+      "showInAso": true
     },
     "Sajil Jude": {
       "label": "Sajil Jude (EKM)",
-      "target": 250
+      "target": 250,
+      "showInAso": true
     },
     "Vishnu": {
       "label": "Vishnu (IDK)",
-      "target": 150
+      "target": 150,
+      "showInAso": true
     },
     "Nahas": {
       "label": "Nahas (KTM, PTA)",
-      "target": 200
+      "target": 200,
+      "showInAso": true
     },
     "Saifudeen": {
       "label": "Saifudeen (ALP, PTA)",
-      "target": 200
+      "target": 200,
+      "showInAso": true
     },
     "Ashiq": {
       "label": "Ashiq (KLM, PTA)",
-      "target": 150
-    },
-    "Gigi": {
-      "label": "Gigi",
-      "target": 0
-    },
-    "Judeson": {
-      "label": "Judeson",
-      "target": 0
+      "target": 150,
+      "showInAso": true
     },
     "Direct": {
       "label": "Direct (All Kerala)",
-      "target": 750
-    },
-    "Malappuram": {
-      "label": "Malappuram",
-      "target": 250
-    },
-    "Thrissur": {
-      "label": "Amal (TCR)",
-      "target": 200
+      "target": 750,
+      "showInAso": true
     }
   },
   "rows": [
@@ -25127,6 +25124,50 @@
       "product": "Rashmi",
       "rawProduct": "Rashmi",
       "qty": 4.74,
+      "channel": "RPJ"
+    },
+    {
+      "date": "2026-12-24",
+      "month": "2026-12",
+      "party": "Base Civitech LLP",
+      "address": "Door No.9/650 B, Kurumassery P O, Moozhikulam-Marathrikal Road,, Nedumbassery,, Ernakulam, Pin Code:683579",
+      "salesPerson": "Sajil Jude",
+      "product": "Rashmi",
+      "rawProduct": "Rashmi",
+      "qty": 1.8,
+      "channel": "Project"
+    },
+    {
+      "date": "2026-12-24",
+      "month": "2026-12",
+      "party": "Base Civitech LLP",
+      "address": "Door No.9/650 B, Kurumassery P O, Moozhikulam-Marathrikal Road,, Nedumbassery,, Ernakulam, Pin Code:683579",
+      "salesPerson": "Sajil Jude",
+      "product": "Rashmi",
+      "rawProduct": "Rashmi",
+      "qty": 5.99,
+      "channel": "Project"
+    },
+    {
+      "date": "2026-12-24",
+      "month": "2026-12",
+      "party": "Shini Steels And Cements",
+      "address": "33/2516 -48/286 D1, Shini Steels And Cements, Swamipadi, Elamakkara, Kochi, Ernakulam, Pin Code : 682026",
+      "salesPerson": "Sajil Jude",
+      "product": "Rashmi",
+      "rawProduct": "Rashmi",
+      "qty": 0.98,
+      "channel": "RPJ"
+    },
+    {
+      "date": "2026-12-24",
+      "month": "2026-12",
+      "party": "Johnson Traders",
+      "address": "XIV/629, Johnson Traders, Opp.St George High School, A.M Road, Kozhippilly, Kothamangalam, Ernakulam, Pin Code : 686691, Ph.No.9961224277",
+      "salesPerson": "Vishnu",
+      "product": "Rashmi",
+      "rawProduct": "Rashmi",
+      "qty": 0.45,
       "channel": "RPJ"
     }
   ]
