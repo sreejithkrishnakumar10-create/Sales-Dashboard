@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -51,6 +50,7 @@
       font-variant-numeric: tabular-nums;
       border-color: #E2E8F0;
       text-align: center;
+      vertical-align: middle;
     }
   </style>
 </head>
@@ -368,7 +368,7 @@
                   <h3 class="text-sm font-bold tracking-wide">ASO / SSO Performance</h3>
                   <p id="asoSubtitle" class="text-[11px] text-slate-300">Kallatra Core LLP • Units in MT</p>
                 </div>
-                <span class="text-[11px] font-semibold bg-white/10 px-2.5 py-0.5 rounded-full text-slate-100" id="asoPeriodBadge">All Months</span>
+                <span class="inline-flex items-center justify-center h-6 px-3 rounded-full text-[11px] font-semibold bg-white/10 text-slate-100 leading-none" id="asoPeriodBadge">All Months</span>
               </div>
               <div class="overflow-x-auto table-scroll">
                 <table class="w-full text-xs wa-table border-collapse table-fixed">
@@ -396,7 +396,7 @@
                   <h3 class="text-sm font-bold tracking-wide">ASM / RSM Performance</h3>
                   <p class="text-[11px] text-slate-300">Units in MT</p>
                 </div>
-                <span class="text-[11px] font-semibold bg-white/10 px-2.5 py-0.5 rounded-full text-slate-100" id="asmPeriodBadge">All Months</span>
+                <span class="inline-flex items-center justify-center h-6 px-3 rounded-full text-[11px] font-semibold bg-white/10 text-slate-100 leading-none" id="asmPeriodBadge">All Months</span>
               </div>
               <div class="overflow-x-auto table-scroll">
                 <table class="w-full text-xs wa-table border-collapse table-fixed">
@@ -442,9 +442,9 @@
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <select id="dealerStatusFilter" onchange="renderDealerMatrix()" class="text-xs border border-slate-300 rounded-md px-2.5 py-1.5 bg-white text-slate-700">
+                  <option value="ALL" selected>All Accounts</option>
                   <option value="ACTIVE">Active in Selection</option>
                   <option value="DORMANT">Dormant (0 in Selection)</option>
-                  <option value="ALL">All Accounts</option>
                 </select>
                 <div class="relative">
                   <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2"></i>
@@ -589,7 +589,7 @@
       return `${d}-${m}-${y}`;
     }
 
-    // Download BOTH ASO/SSO and ASM/RSM tables as a single PNG image
+    // Download BOTH ASO/SSO and ASM/RSM tables as a single PNG image with fixed vertical alignment
     async function downloadTargetsImage() {
       const area = document.getElementById('targetsCaptureArea');
       const btn = document.getElementById('downloadTargetsBtn');
@@ -602,7 +602,22 @@
           scale: 2.5,
           backgroundColor: '#FFFFFF',
           useCORS: true,
-          logging: false
+          logging: false,
+          onclone: (clonedDoc) => {
+            const clonedArea = clonedDoc.getElementById('targetsCaptureArea');
+            if (!clonedArea) return;
+            clonedArea.querySelectorAll('.wa-table td, .wa-table th').forEach(cell => {
+              cell.style.verticalAlign = 'middle';
+            });
+            clonedArea.querySelectorAll('.wa-table span, #asoPeriodBadge, #asmPeriodBadge').forEach(badge => {
+              badge.style.display = 'inline-flex';
+              badge.style.alignItems = 'center';
+              badge.style.justifyContent = 'center';
+              badge.style.lineHeight = '1';
+              badge.style.paddingTop = '0px';
+              badge.style.paddingBottom = '2px';
+            });
+          }
         });
         const asOfDate = getLastInvoiceDateFormatted(rawData);
         const link = document.createElement('a');
@@ -1348,7 +1363,7 @@
               <td class="py-2 px-1.5 font-semibold text-others border-r">${d.Others ? fmt(d.Others) : '-'}</td>
               <td class="py-2 px-1.5 font-bold text-slate-900 border-r">${fmt(d.total)}</td>
               <td class="py-2 px-1.5">
-                ${pct === null ? '<span class="text-slate-400">-</span>' : `<span class="inline-block px-2 py-0.5 rounded font-bold text-[11px] ${pctBadgeClass(pct)}">${pct.toFixed(1)}%</span>`}
+                ${pct === null ? '<span class="text-slate-400">-</span>' : `<span class="inline-flex items-center justify-center px-2.5 h-6 rounded leading-none font-bold text-[11px] ${pctBadgeClass(pct)}">${pct.toFixed(1)}%</span>`}
               </td>
             </tr>
           `;
@@ -1364,7 +1379,7 @@
           <td class="py-2.5 px-1.5 border-r border-slate-700">${fmt(grandP)}</td>
           <td class="py-2.5 px-1.5 border-r border-slate-700">${fmt(grandO)}</td>
           <td class="py-2.5 px-1.5 border-r border-slate-700">${fmt(grandT)}</td>
-          <td class="py-2.5 px-1.5">${grandPct === null ? '-' : `<span class="inline-block px-2 py-0.5 rounded font-bold text-[11px] ${grandPct >= 90 ? 'bg-green-600 text-white' : grandPct < 40 ? 'bg-red-700 text-white' : 'bg-white/15 text-white'}">${grandPct.toFixed(1)}%</span>`}</td>
+          <td class="py-2.5 px-1.5">${grandPct === null ? '-' : `<span class="inline-flex items-center justify-center px-2.5 h-6 rounded leading-none font-bold text-[11px] ${grandPct >= 90 ? 'bg-green-600 text-white' : grandPct < 40 ? 'bg-red-700 text-white' : 'bg-white/15 text-white'}">${grandPct.toFixed(1)}%</span>`}</td>
         </tr>
       `;
 
@@ -1390,7 +1405,7 @@
             <td class="py-2.5 px-1.5 font-semibold text-others border-r">${o ? fmt(o) : '-'}</td>
             <td class="py-2.5 px-1.5 font-bold text-slate-900 border-r">${fmt(total)}</td>
             <td class="py-2.5 px-1.5">
-              ${pct === null ? '<span class="text-slate-400">-</span>' : `<span class="inline-block px-2 py-0.5 rounded font-bold text-[11px] ${pctBadgeClass(pct)}">${pct.toFixed(1)}%</span>`}
+              ${pct === null ? '<span class="text-slate-400">-</span>' : `<span class="inline-flex items-center justify-center px-2.5 h-6 rounded leading-none font-bold text-[11px] ${pctBadgeClass(pct)}">${pct.toFixed(1)}%</span>`}
             </td>
           </tr>
         `;
@@ -1425,7 +1440,7 @@
       renderTargets();
     }
 
-    // ==================== PAGE 3: DEALER / BUILDER MATRIX (DEC -> APR, ALLCARE AT BOTTOM) ====================
+    // ==================== PAGE 3: DEALER / BUILDER MATRIX (DEC -> APR, ALLCARE AT BOTTOM, NORMAL WEIGHT) ====================
     function getDynamicEntityLabels() {
       const hasR = filters.channel.selected.has('Retail');
       const hasRPJ = filters.channel.selected.has('RPJ');
@@ -1527,9 +1542,9 @@
         </tr>
       `;
 
-      const renderMatrixRow = (e, isPinned = false) => `
-        <tr class="${isPinned ? 'bg-amber-50/90 border-t-2 border-amber-400' : 'hover:bg-slate-50'}">
-          <td class="py-2 px-3 font-${isPinned ? 'bold' : 'medium'} text-slate-900 sticky left-0 ${isPinned ? 'bg-amber-50' : 'bg-white'} border-r border-slate-100">${e.party}</td>
+      const renderMatrixRow = (e, isAllcareRow = false) => `
+        <tr class="${isAllcareRow ? 'bg-amber-50/70 border-t border-amber-300' : 'hover:bg-slate-50'}">
+          <td class="py-2 px-3 font-medium text-slate-900 sticky left-0 ${isAllcareRow ? 'bg-amber-50' : 'bg-white'} border-r border-slate-100">${e.party}</td>
           ${displayMonths.map(m => {
             const v = e.months[m] || 0;
             if (!v) return `<td class="py-2 px-2 text-right text-slate-300">-</td>`;
@@ -1537,7 +1552,7 @@
             const textColor = alpha > 0.48 ? 'text-white font-semibold' : 'text-slate-800';
             return `<td class="py-2 px-2 text-right heatmap-cell ${textColor}" style="background-color:rgba(220,38,38,${alpha.toFixed(2)})">${v.toFixed(1)}</td>`;
           }).join('')}
-          <td class="py-2 px-3 text-right font-bold text-slate-900 border-l border-slate-100">${fmt(e.totalSel)}</td>
+          <td class="py-2 px-3 text-right ${isAllcareRow ? 'font-normal' : 'font-bold'} text-slate-900 border-l border-slate-100">${fmt(e.totalSel)}</td>
         </tr>
       `;
 
