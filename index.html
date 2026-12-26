@@ -1,1 +1,1571 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kallatra Core LLP — Panther & Rashmi Sales Dashboard (FY 26-27)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- SheetJS (xlsx) for browser Excel parsing -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- html2canvas for downloading tables as a single PNG image -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { 900: '#0F172A', 800: '#1E293B', 700: '#334155' },
+            rashmi: '#B91C1C',
+            rashmiChart: '#DC2626',
+            rashmiDark: '#7F1D1D',
+            panther: '#C2410C',
+            pantherChart: '#EA580C',
+            others: '#0F766E'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #F8FAFC; }
+    .nav-item.active {
+      background-color: rgba(220, 38, 38, 0.18);
+      color: #FFFFFF;
+      border-left: 3px solid #DC2626;
+    }
+    .nav-item {
+      border-left: 3px solid transparent;
+    }
+    .table-scroll::-webkit-scrollbar { height: 7px; width: 7px; }
+    .table-scroll::-webkit-scrollbar-track { background: #F1F5F9; border-radius: 999px; }
+    .table-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+    .heatmap-cell { font-variant-numeric: tabular-nums; }
+    .wa-table th, .wa-table td {
+      font-variant-numeric: tabular-nums;
+      border-color: #E2E8F0;
+      text-align: center;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <div class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="w-64 bg-navy-900 text-slate-300 flex flex-col fixed inset-y-0 left-0 z-40 transition-transform duration-200 lg:translate-x-0 -translate-x-full">
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rashmiChart"></span>
+            <h1 class="text-white font-bold text-sm tracking-wide">KALLATRA CORE LLP</h1>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1">Panther &amp; Rashmi • FY 26-27</p>
+        </div>
+        <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Navigation (3 Pages) -->
+      <nav class="flex-1 py-4 space-y-1">
+        <button onclick="switchPage('overview')" data-page="overview" class="nav-item active w-full flex items-center gap-3 px-5 py-2.5 text-sm font-medium hover:bg-slate-800/60 hover:text-white transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          Overview
+        </button>
+        <button onclick="switchPage('targets')" data-page="targets" class="nav-item w-full flex items-center gap-3 px-5 py-2.5 text-sm font-medium hover:bg-slate-800/60 hover:text-white transition">
+          <i data-lucide="target" class="w-4 h-4"></i>
+          Targets &amp; Team
+        </button>
+        <button onclick="switchPage('dealers')" data-page="dealers" class="nav-item w-full flex items-center gap-3 px-5 py-2.5 text-sm font-medium hover:bg-slate-800/60 hover:text-white transition">
+          <i data-lucide="grid-3x3" class="w-4 h-4"></i>
+          Dealer Matrix
+        </button>
+      </nav>
+
+      <!-- Data Actions -->
+      <div class="p-4 border-t border-slate-800 space-y-2">
+        <p class="text-[10px] uppercase tracking-wider text-slate-500 font-semibold px-1">Data Management</p>
+
+        <label class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-rashmiChart hover:bg-rashmiDark text-white text-xs font-medium cursor-pointer transition">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          Upload Excel (.xlsx)
+          <input type="file" id="excelInput" accept=".xlsx,.xls" class="hidden" onchange="handleExcelUpload(event)" />
+        </label>
+
+        <button onclick="exportJSON()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-medium transition border border-slate-700">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          Export JSON
+        </button>
+
+        <label class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-800/60 hover:bg-slate-700 text-slate-300 text-xs font-medium cursor-pointer transition border border-slate-700/60">
+          <i data-lucide="file-json" class="w-3.5 h-3.5"></i>
+          Load JSON
+          <input type="file" id="jsonInput" accept=".json" class="hidden" onchange="handleJsonUpload(event)" />
+        </label>
+
+        <div id="dataStatus" class="text-[10px] text-slate-400 px-1 pt-1 leading-relaxed">
+          Loading data...
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 lg:ml-64 flex flex-col min-w-0">
+      <!-- Top Header -->
+      <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button onclick="toggleSidebar()" class="lg:hidden p-1.5 rounded-md text-slate-600 hover:bg-slate-100">
+              <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+            <div>
+              <h2 id="pageTitle" class="text-base sm:text-lg font-bold text-slate-900">Sales Overview</h2>
+              <p id="pageSubtitle" class="text-xs text-slate-500">FY 2026-27 • Panther, Rashmi &amp; Others</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="recordBadge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">
+              0 records
+            </span>
+            <button onclick="resetFilters()" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-600 flex items-center gap-1.5">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Global Filter Bar (On Targets & Team page, only Month is shown) -->
+        <div class="px-4 sm:px-6 py-2.5 bg-slate-50/90 border-t border-slate-200/80 flex items-center gap-4 overflow-visible flex-wrap">
+
+          <!-- Channel Multi-Select -->
+          <div class="relative flex items-center gap-1.5 shrink-0" data-filter-wrapper="channel">
+            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Channel:</label>
+            <button type="button" onclick="toggleFilterMenu(event, 'channel')" class="text-xs border border-slate-300 rounded-md px-2.5 py-1 bg-white text-slate-700 flex items-center gap-2 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-rashmi/30 min-w-[135px] justify-between">
+              <span id="label-channel" class="truncate">All Channels</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+            </button>
+            <div id="menu-channel" class="filter-menu hidden absolute top-full left-0 mt-1 w-56 bg-white border border-slate-200 rounded-lg shadow-xl z-50 p-2 space-y-1">
+              <div class="flex items-center justify-between px-2 py-1 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="setFilterAll('channel', true)" class="text-[11px] font-semibold text-rashmi hover:underline">Select All</button>
+                  <span class="text-slate-300">|</span>
+                  <button type="button" onclick="setFilterAll('channel', false)" class="text-[11px] font-semibold text-slate-500 hover:text-slate-800 hover:underline">Clear</button>
+                </div>
+                <span class="text-[10px] text-slate-400">Shift+Click</span>
+              </div>
+              <div id="list-channel" class="max-h-56 overflow-y-auto table-scroll space-y-0.5 pt-1"></div>
+            </div>
+          </div>
+
+          <!-- Month Multi-Select -->
+          <div class="relative flex items-center gap-1.5 shrink-0" data-filter-wrapper="month">
+            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Month:</label>
+            <button type="button" onclick="toggleFilterMenu(event, 'month')" class="text-xs border border-slate-300 rounded-md px-2.5 py-1 bg-white text-slate-700 flex items-center gap-2 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-rashmi/30 min-w-[130px] justify-between">
+              <span id="label-month" class="truncate">All Months</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+            </button>
+            <div id="menu-month" class="filter-menu hidden absolute top-full left-0 mt-1 w-56 bg-white border border-slate-200 rounded-lg shadow-xl z-50 p-2 space-y-1">
+              <div class="flex items-center justify-between px-2 py-1 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="setFilterAll('month', true)" class="text-[11px] font-semibold text-rashmi hover:underline">Select All</button>
+                  <span class="text-slate-300">|</span>
+                  <button type="button" onclick="setFilterAll('month', false)" class="text-[11px] font-semibold text-slate-500 hover:text-slate-800 hover:underline">Clear</button>
+                </div>
+                <span class="text-[10px] text-slate-400">Shift+Click</span>
+              </div>
+              <div id="list-month" class="max-h-56 overflow-y-auto table-scroll space-y-0.5 pt-1"></div>
+            </div>
+          </div>
+
+          <!-- Product Multi-Select -->
+          <div class="relative flex items-center gap-1.5 shrink-0" data-filter-wrapper="product">
+            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Product:</label>
+            <button type="button" onclick="toggleFilterMenu(event, 'product')" class="text-xs border border-slate-300 rounded-md px-2.5 py-1 bg-white text-slate-700 flex items-center gap-2 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-rashmi/30 min-w-[125px] justify-between">
+              <span id="label-product" class="truncate">All Products</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+            </button>
+            <div id="menu-product" class="filter-menu hidden absolute top-full left-0 mt-1 w-52 bg-white border border-slate-200 rounded-lg shadow-xl z-50 p-2 space-y-1">
+              <div class="flex items-center justify-between px-2 py-1 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="setFilterAll('product', true)" class="text-[11px] font-semibold text-rashmi hover:underline">Select All</button>
+                  <span class="text-slate-300">|</span>
+                  <button type="button" onclick="setFilterAll('product', false)" class="text-[11px] font-semibold text-slate-500 hover:text-slate-800 hover:underline">Clear</button>
+                </div>
+                <span class="text-[10px] text-slate-400">Shift+Click</span>
+              </div>
+              <div id="list-product" class="max-h-56 overflow-y-auto table-scroll space-y-0.5 pt-1"></div>
+            </div>
+          </div>
+
+          <!-- ASO/SSO Multi-Select -->
+          <div class="relative flex items-center gap-1.5 shrink-0" data-filter-wrapper="salesPerson">
+            <label class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">ASO/SSO:</label>
+            <button type="button" onclick="toggleFilterMenu(event, 'salesPerson')" class="text-xs border border-slate-300 rounded-md px-2.5 py-1 bg-white text-slate-700 flex items-center gap-2 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-rashmi/30 min-w-[130px] justify-between">
+              <span id="label-salesPerson" class="truncate">All Team</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+            </button>
+            <div id="menu-salesPerson" class="filter-menu hidden absolute top-full left-0 mt-1 w-60 bg-white border border-slate-200 rounded-lg shadow-xl z-50 p-2 space-y-1">
+              <div class="flex items-center justify-between px-2 py-1 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="setFilterAll('salesPerson', true)" class="text-[11px] font-semibold text-rashmi hover:underline">Select All</button>
+                  <span class="text-slate-300">|</span>
+                  <button type="button" onclick="setFilterAll('salesPerson', false)" class="text-[11px] font-semibold text-slate-500 hover:text-slate-800 hover:underline">Clear</button>
+                </div>
+                <span class="text-[10px] text-slate-400">Shift+Click</span>
+              </div>
+              <div id="list-salesPerson" class="max-h-56 overflow-y-auto table-scroll space-y-0.5 pt-1"></div>
+            </div>
+          </div>
+
+        </div>
+      </header>
+
+      <!-- Workspace -->
+      <main class="p-4 sm:p-6 flex-1 space-y-6">
+
+        <!-- ==================== PAGE 1: OVERVIEW ==================== -->
+        <section id="page-overview" class="space-y-6">
+          <!-- KPI Cards (6 cards) -->
+          <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+              <p class="text-xs font-medium text-slate-500">Total Sales (MT)</p>
+              <p id="kpiTotal" class="text-2xl font-bold text-slate-900 mt-1">0.00</p>
+              <p id="kpiAchievementPct" class="text-[11px] font-semibold text-emerald-700 mt-1">0.0% of target</p>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-rashmiChart p-4 shadow-sm">
+              <p class="text-xs font-medium text-slate-500">Rashmi (MT)</p>
+              <p id="kpiRashmi" class="text-2xl font-bold text-rashmi mt-1">0.00</p>
+              <p id="kpiRashmiShare" class="text-[11px] text-slate-600 mt-1">0.0% share</p>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-pantherChart p-4 shadow-sm">
+              <p class="text-xs font-medium text-slate-500">Panther (MT)</p>
+              <p id="kpiPanther" class="text-2xl font-bold text-panther mt-1">0.00</p>
+              <p id="kpiPantherShare" class="text-[11px] text-slate-600 mt-1">0.0% share</p>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-others p-4 shadow-sm">
+              <p class="text-xs font-medium text-slate-500">Others (MT)</p>
+              <p id="kpiOthers" class="text-2xl font-bold text-others mt-1">0.00</p>
+              <p id="kpiOthersShare" class="text-[11px] text-slate-600 mt-1">0.0% share</p>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-slate-900 p-4 shadow-sm">
+              <p class="text-xs font-medium text-slate-500">Distinct Dealers</p>
+              <p id="kpiDistinctDealers" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+              <p class="text-[11px] text-slate-600 mt-1">Retail + RPJ</p>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-amber-600 p-4 shadow-sm">
+              <p class="text-xs font-medium text-slate-500">Project Customers</p>
+              <p id="kpiProjectCustomers" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+              <p class="text-[11px] text-slate-600 mt-1">Distinct PJ category</p>
+            </div>
+          </div>
+
+          <!-- Charts Row 1 -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+                <h3 class="text-sm font-bold text-slate-900">Monthly Sales Trend (MT)</h3>
+                <div class="flex items-center gap-3 text-[11px] text-slate-700 font-medium">
+                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rashmiChart"></span>Rashmi</span>
+                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-pantherChart"></span>Panther</span>
+                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-others"></span>Others</span>
+                </div>
+              </div>
+              <div class="h-72">
+                <canvas id="monthlyTrendChart"></canvas>
+              </div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col">
+              <h3 class="text-sm font-bold text-slate-900 mb-3">Channel Split (MT &amp; %)</h3>
+              <div class="h-64 flex items-center justify-center flex-1">
+                <canvas id="channelDonutChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Row 2: New Dealers / Project Customers & Direct vs Team Sales -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h3 class="text-sm font-bold text-slate-900">New Accounts First Invoiced This FY</h3>
+                <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
+                  <button type="button" onclick="setNewAcctTab('dealers')" id="newTabDealers" class="px-2.5 py-1 rounded-md font-medium bg-white text-slate-900 shadow-sm">New Dealers (<span id="newDealersCount">0</span>)</button>
+                  <button type="button" onclick="setNewAcctTab('projects')" id="newTabProjects" class="px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900">Project Customers (<span id="newProjectsCount">0</span>)</button>
+                </div>
+              </div>
+              <div class="overflow-y-auto max-h-72 table-scroll border border-slate-100 rounded-lg">
+                <table class="w-full text-xs">
+                  <thead class="bg-slate-50 sticky top-0 text-slate-600 border-b border-slate-200">
+                    <tr>
+                      <th class="py-2 px-3 text-left font-semibold" id="newAcctNameHeader">Dealer Name</th>
+                      <th class="py-2 px-2 text-left font-semibold">First Invoice</th>
+                      <th class="py-2 px-2 text-left font-semibold">ASO/SSO</th>
+                      <th class="py-2 px-3 text-right font-semibold">Total MT</th>
+                    </tr>
+                  </thead>
+                  <tbody id="newAccountsBody" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-col">
+              <h3 class="text-sm font-bold text-slate-900 mb-1">Direct vs Team Sales</h3>
+              <p class="text-[11px] text-slate-500 mb-3">Team sales = balance of Total minus Direct</p>
+              <div class="h-44 flex items-center justify-center">
+                <canvas id="directTeamChart"></canvas>
+              </div>
+              <div id="directTeamSummary" class="mt-4 space-y-2 text-xs"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== PAGE 2: TARGETS & TEAM (WHATSAPP READY) ==================== -->
+        <section id="page-targets" class="hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Target vs Achievement</h3>
+              <p class="text-xs text-slate-500">Uses selected Month(s) only across all channels &amp; products.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="downloadTargetsImage()" id="downloadTargetsBtn" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-medium flex items-center gap-1.5 transition">
+                <i data-lucide="image-down" class="w-3.5 h-3.5"></i>
+                Download Image
+              </button>
+              <button onclick="openTargetModal()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium flex items-center gap-1.5">
+                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                Edit Targets
+              </button>
+            </div>
+          </div>
+
+          <!-- Summary KPIs -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+              <p class="text-xs font-medium text-slate-500">Total Target (MT)</p>
+              <p id="tgtTotalTarget" class="text-2xl font-bold text-slate-900 mt-1">3,100</p>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+              <p class="text-xs font-medium text-slate-500">Total Achievement (MT)</p>
+              <p id="tgtTotalAch" class="text-2xl font-bold text-emerald-700 mt-1">0.00</p>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+              <p class="text-xs font-medium text-slate-500">Achievement %</p>
+              <p id="tgtTotalPct" class="text-2xl font-bold text-rashmi mt-1">0.00%</p>
+            </div>
+          </div>
+
+          <!-- Capture wrapper for single-image download of BOTH tables -->
+          <div id="targetsCaptureArea" class="space-y-5 bg-white p-4 rounded-xl border border-slate-200 max-w-[690px]">
+            <!-- ASO / SSO Performance Table -->
+            <div class="bg-white rounded-xl border border-slate-300 shadow-sm overflow-hidden">
+              <div class="px-4 py-2.5 bg-navy-900 text-white flex items-center justify-between">
+                <div>
+                  <h3 class="text-sm font-bold tracking-wide">ASO / SSO Performance</h3>
+                  <p id="asoSubtitle" class="text-[11px] text-slate-300">Kallatra Core LLP • Units in MT</p>
+                </div>
+                <span class="text-[11px] font-semibold bg-white/10 px-2.5 py-0.5 rounded-full text-slate-100" id="asoPeriodBadge">All Months</span>
+              </div>
+              <div class="overflow-x-auto table-scroll">
+                <table class="w-full text-xs wa-table border-collapse table-fixed">
+                  <thead>
+                    <tr class="bg-slate-100 text-slate-700 border-b border-slate-300">
+                      <th class="py-2 px-2 font-bold border-r w-36">Sales Person</th>
+                      <th class="py-2 px-1.5 font-bold border-r w-16">Target</th>
+                      <th class="py-2 px-1.5 font-bold border-r text-rashmi w-16">Rashmi</th>
+                      <th class="py-2 px-1.5 font-bold border-r text-panther w-16">Panther</th>
+                      <th class="py-2 px-1.5 font-bold border-r text-others w-14">Others</th>
+                      <th class="py-2 px-1.5 font-bold border-r text-slate-900 w-20">Total</th>
+                      <th class="py-2 px-2 font-bold w-20">% Ach</th>
+                    </tr>
+                  </thead>
+                  <tbody id="asoTableBody" class="divide-y divide-slate-200"></tbody>
+                  <tfoot id="asoTableFoot" class="bg-slate-900 text-white font-bold"></tfoot>
+                </table>
+              </div>
+            </div>
+
+            <!-- ASM / RSM Performance Table -->
+            <div class="bg-white rounded-xl border border-slate-300 shadow-sm overflow-hidden">
+              <div class="px-4 py-2.5 bg-navy-900 text-white flex items-center justify-between">
+                <div>
+                  <h3 class="text-sm font-bold tracking-wide">ASM / RSM Performance</h3>
+                  <p class="text-[11px] text-slate-300">Units in MT</p>
+                </div>
+                <span class="text-[11px] font-semibold bg-white/10 px-2.5 py-0.5 rounded-full text-slate-100" id="asmPeriodBadge">All Months</span>
+              </div>
+              <div class="overflow-x-auto table-scroll">
+                <table class="w-full text-xs wa-table border-collapse table-fixed">
+                  <thead>
+                    <tr class="bg-slate-100 text-slate-700 border-b border-slate-300">
+                      <th class="py-2 px-2 font-bold border-r w-36">Manager</th>
+                      <th class="py-2 px-1.5 font-bold border-r w-16">Target</th>
+                      <th class="py-2 px-1.5 font-bold border-r text-rashmi w-16">Rashmi</th>
+                      <th class="py-2 px-1.5 font-bold border-r text-panther w-16">Panther</th>
+                      <th class="py-2 px-1.5 font-bold border-r text-others w-14">Others</th>
+                      <th class="py-2 px-1.5 font-bold border-r text-slate-900 w-20">Total</th>
+                      <th class="py-2 px-2 font-bold w-20">% Ach</th>
+                    </tr>
+                  </thead>
+                  <tbody id="asmRsmTableBody" class="divide-y divide-slate-200"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== PAGE 3: DEALER MATRIX ==================== -->
+        <section id="page-dealers" class="hidden space-y-6">
+          <!-- Two KPI Cards: Dealers Invoiced & Project Customers Invoiced -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
+            <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-slate-900 p-4 shadow-sm">
+              <p class="text-xs font-medium text-slate-500">Dealers Invoiced</p>
+              <p id="dmKpiDealersInvoiced" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+              <p class="text-[11px] text-slate-500 mt-1">Distinct Retail + RPJ in selected period</p>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-amber-600 p-4 shadow-sm">
+              <p class="text-xs font-medium text-slate-500">Project Customers Invoiced</p>
+              <p id="dmKpiProjectsInvoiced" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+              <p class="text-[11px] text-slate-500 mt-1">Distinct Project (PJ) in selected period</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 id="dealerMatrixTitle" class="text-sm font-bold text-slate-900">Dealer / Builder Name — Monthly Sales Activity</h3>
+                <p id="dealerMatrixSubtitle" class="text-xs text-slate-500">Columns ordered latest to earliest (Dec → Apr).</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="dealerStatusFilter" onchange="renderDealerMatrix()" class="text-xs border border-slate-300 rounded-md px-2.5 py-1.5 bg-white text-slate-700">
+                  <option value="ACTIVE">Active in Selection</option>
+                  <option value="DORMANT">Dormant (0 in Selection)</option>
+                  <option value="ALL">All Accounts</option>
+                </select>
+                <div class="relative">
+                  <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2"></i>
+                  <input type="text" id="dealerSearch" oninput="renderDealerMatrix()" placeholder="Search dealer / builder name, phone..." class="text-xs border border-slate-300 rounded-md pl-8 pr-3 py-1.5 w-60 focus:outline-none focus:ring-2 focus:ring-rashmi/30" />
+                </div>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto table-scroll border border-slate-200 rounded-lg max-h-[520px]">
+              <table class="w-full text-xs border-collapse">
+                <thead id="dealerMatrixHead" class="bg-slate-100 sticky top-0 z-10 text-slate-600"></thead>
+                <tbody id="dealerMatrixBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+            <h3 id="top10Title" class="text-sm font-bold text-slate-900 mb-4">Top 10 Dealers / Builders by Quantity (MT)</h3>
+            <div class="h-72">
+              <canvas id="top10DealersChart"></canvas>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Edit Targets Modal -->
+  <div id="targetModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-lg w-full shadow-xl border border-slate-200 flex flex-col max-h-[85vh]">
+      <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900">Edit Monthly Team Targets (MT)</h3>
+        <button onclick="closeTargetModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="targetModalBody" class="p-4 overflow-y-auto space-y-2.5 flex-1"></div>
+      <div class="p-4 border-t border-slate-200 flex justify-end gap-2">
+        <button onclick="closeTargetModal()" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50">Cancel</button>
+        <button onclick="saveTargetsFromModal()" class="px-3 py-1.5 rounded-lg bg-rashmiChart hover:bg-rashmiDark text-white text-xs font-medium">Save Targets</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== STATE & DEFAULTS (EXACTLY 3,100 MT) ====================
+    let rawData = [];
+    let currentPage = 'overview';
+    let newAcctTab = 'dealers';
+    let charts = {};
+
+    const PINNED_BOTTOM_NAME = 'Allcare Builders &Traders (lndia) Pvt Ltd';
+    function isAllcare(partyName) {
+      const s = String(partyName || '').toLowerCase().replace(/\s+/g, ' ').trim();
+      return s.includes('allcare builders');
+    }
+
+    const filters = {
+      channel: { options: ['Retail', 'RPJ', 'Project'], selected: new Set(['Retail', 'RPJ', 'Project']), lastIdx: null, allLabel: 'All Channels', noneLabel: 'None (0)', format: v => v === 'Retail' ? 'Retail (RP)' : v === 'Project' ? 'Project (PJ)' : v },
+      month: { options: [], selected: new Set(), lastIdx: null, allLabel: 'All Months', noneLabel: 'None (0)', format: formatMonth },
+      product: { options: ['Rashmi', 'Panther', 'Others'], selected: new Set(['Rashmi', 'Panther', 'Others']), lastIdx: null, allLabel: 'All Products', noneLabel: 'None (0)', format: v => v },
+      salesPerson: { options: [], selected: new Set(), lastIdx: null, allLabel: 'All Team', noneLabel: 'None (0)', format: v => v }
+    };
+
+    const DEFAULT_TARGETS = {
+      'Abdul Fathah': { label: 'Abdul Fathah (KSD)', target: 200, showInAso: true },
+      'Mithul': { label: 'Mithul (KNR)', target: 250, showInAso: true },
+      'Wayanad': { label: 'Wayanad', target: 100, showInAso: true },
+      'Sachin': { label: 'Sachin (CLT)', target: 200, showInAso: true },
+      'Ameer': { label: 'Ameer (Malappuram)', target: 250, showInAso: false },
+      'Jibin': { label: 'Jibin (PKD)', target: 200, showInAso: true },
+      'Amal': { label: 'Amal (TCR)', target: 200, showInAso: true },
+      'Sajil Jude': { label: 'Sajil Jude (EKM)', target: 250, showInAso: true },
+      'Vishnu': { label: 'Vishnu (IDK)', target: 150, showInAso: true },
+      'Nahas': { label: 'Nahas (KTM, PTA)', target: 200, showInAso: true },
+      'Saifudeen': { label: 'Saifudeen (ALP, PTA)', target: 200, showInAso: true },
+      'Ashiq': { label: 'Ashiq (KLM, PTA)', target: 150, showInAso: true },
+      'Direct': { label: 'Direct (All Kerala)', target: 750, showInAso: true }
+    };
+
+    const ASM_RSM_GROUPS = [
+      {
+        name: 'Gigi (RSM-North)',
+        target: 1400,
+        members: ['Abdul Fathah', 'Kasargod', 'Mithul', 'Wayanad', 'Sachin', 'Ameer', 'Malappuram', 'Jibin', 'Amal', 'Thrissur', 'Gigi']
+      },
+      {
+        name: 'Judeson (RSM-South)',
+        target: 950,
+        members: ['Sajil Jude', 'Vishnu', 'Pathanamthitta', 'Saifudeen', 'Nahas', 'Ashiq', 'Judeson']
+      },
+      { name: 'Ameer (ASM-MLP)', target: 250, members: ['Ameer', 'Malappuram'] },
+      { name: 'Unni (ASM-CLT, WYD)', target: 300, members: ['Sachin', 'Wayanad'] },
+      { name: 'Rashid (ASM-KNR, KSD)', target: 450, members: ['Mithul', 'Abdul Fathah', 'Kasargod'] }
+    ];
+
+    let teamTargets = JSON.parse(JSON.stringify(DEFAULT_TARGETS));
+
+    function mergeTargets(saved) {
+      const merged = JSON.parse(JSON.stringify(DEFAULT_TARGETS));
+      if (saved && typeof saved === 'object') {
+        Object.keys(DEFAULT_TARGETS).forEach(k => {
+          if (saved[k] && typeof saved[k].target === 'number') {
+            merged[k].target = saved[k].target;
+          }
+        });
+      }
+      return merged;
+    }
+
+    const SAMPLE_DATA = [
+      { date: '2026-12-02', month: '2026-12', party: 'Star Steels And Cements', address: 'Manjeri Road, Malappuram', salesPerson: 'Ameer', product: 'Rashmi', rawProduct: 'Rashmi', qty: 42.58, channel: 'Retail' },
+      { date: '2026-12-04', month: '2026-12', party: 'Universal Build Mart', address: 'Othukungal, Malappuram', salesPerson: 'Ameer', product: 'Panther', rawProduct: 'Panther', qty: 37.89, channel: 'RPJ' },
+      { date: '2026-12-06', month: '2026-12', party: 'Star Agencies', address: 'Pazhamthottam, Ernakulam', salesPerson: 'Sajil Jude', product: 'Rashmi', rawProduct: 'Rashmi', qty: 32.60, channel: 'Retail' },
+      { date: '2026-12-08', month: '2026-12', party: 'Allcare Builders &Traders (lndia) Pvt Ltd', address: 'Palakkad Road, Palakkad', salesPerson: 'Direct', product: 'Panther', rawProduct: 'Panther', qty: 112.40, channel: 'Project' },
+      { date: '2026-12-10', month: '2026-12', party: 'Viswas Steels', address: 'Nadathara, Thrissur', salesPerson: 'Amal', product: 'Rashmi', rawProduct: 'Rashmi', qty: 68.55, channel: 'Retail' },
+      { date: '2026-11-12', month: '2026-11', party: 'Star Steels And Cements', address: 'Manjeri Road, Malappuram', salesPerson: 'Ameer', product: 'Panther', rawProduct: 'Panther', qty: 35.10, channel: 'Retail' },
+      { date: '2026-11-18', month: '2026-11', party: 'Viswas Steels', address: 'Nadathara, Thrissur', salesPerson: 'Amal', product: 'Rashmi', rawProduct: 'Rashmi', qty: 44.20, channel: 'RPJ' }
+    ];
+
+    function normalizeSalesPerson(sp, dateStr) {
+      const s = String(sp || 'Direct').trim();
+      if (/^malappuram$/i.test(s)) return 'Ameer';
+      if (/^thrissur$/i.test(s) && dateStr && dateStr >= '2026-08-24') return 'Amal';
+      return s;
+    }
+
+    function applySalesPersonRules(rows) {
+      return rows.map(r => ({
+        ...r,
+        salesPerson: normalizeSalesPerson(r.salesPerson, r.date)
+      }));
+    }
+
+    function getLastInvoiceDateFormatted(rows) {
+      if (!rows || rows.length === 0) return 'N/A';
+      let maxDate = '';
+      for (const r of rows) {
+        if (r.date && r.date > maxDate) maxDate = r.date;
+      }
+      if (!maxDate) return 'N/A';
+      const [y, m, d] = maxDate.split('-');
+      return `${d}-${m}-${y}`;
+    }
+
+    // Download BOTH ASO/SSO and ASM/RSM tables as a single PNG image
+    async function downloadTargetsImage() {
+      const area = document.getElementById('targetsCaptureArea');
+      const btn = document.getElementById('downloadTargetsBtn');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>Generating...</span>';
+
+      try {
+        const canvas = await html2canvas(area, {
+          scale: 2.5,
+          backgroundColor: '#FFFFFF',
+          useCORS: true,
+          logging: false
+        });
+        const asOfDate = getLastInvoiceDateFormatted(rawData);
+        const link = document.createElement('a');
+        link.download = `Kallatra_Target_Achievement_${asOfDate}.png`;
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } catch (err) {
+        alert('Could not generate image: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+        lucide.createIcons();
+      }
+    }
+
+    const stackedBarLabelsPlugin = {
+      id: 'stackedBarLabels',
+      afterDatasetsDraw(chart) {
+        if (chart.config.type !== 'bar' || chart.canvas.id !== 'monthlyTrendChart') return;
+        const { ctx, data } = chart;
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        const meta0 = chart.getDatasetMeta(0);
+        if (!meta0 || !meta0.data.length) { ctx.restore(); return; }
+
+        data.labels.forEach((_, idx) => {
+          let total = 0;
+          let topY = null;
+          data.datasets.forEach((ds, dsIdx) => {
+            const meta = chart.getDatasetMeta(dsIdx);
+            const bar = meta.data[idx];
+            const val = ds.data[idx] || 0;
+            total += val;
+            if (!bar || val <= 0) return;
+            const height = Math.abs(bar.base - bar.y);
+            if (topY === null || bar.y < topY) topY = bar.y;
+            if (height >= 16) {
+              ctx.fillStyle = '#FFFFFF';
+              ctx.font = '600 10px Inter, sans-serif';
+              ctx.fillText(val >= 100 ? Math.round(val).toString() : val.toFixed(1), bar.x, (bar.y + bar.base) / 2);
+            }
+          });
+          if (total > 0 && topY !== null) {
+            const barX = meta0.data[idx].x;
+            ctx.fillStyle = '#0F172A';
+            ctx.font = '700 11px Inter, sans-serif';
+            ctx.fillText(total.toFixed(0), barX, topY - 10);
+          }
+        });
+        ctx.restore();
+      }
+    };
+
+    const channelDonutLabelsPlugin = {
+      id: 'channelDonutLabels',
+      afterDatasetsDraw(chart) {
+        if (chart.canvas.id !== 'channelDonutChart') return;
+        const { ctx, data } = chart;
+        const dataset = data.datasets[0];
+        if (!dataset) return;
+        const total = dataset.data.reduce((a, b) => a + b, 0);
+        if (!total) return;
+
+        const meta = chart.getDatasetMeta(0);
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        meta.data.forEach((arc, i) => {
+          const val = dataset.data[i];
+          if (!val || val <= 0) return;
+          const pct = (val / total) * 100;
+          if (pct < 4) return;
+          const pos = arc.tooltipPosition();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '700 11px Inter, sans-serif';
+          ctx.fillText(`${val >= 100 ? Math.round(val).toLocaleString('en-IN') : val.toFixed(1)} MT`, pos.x, pos.y - 6);
+          ctx.font = '600 10px Inter, sans-serif';
+          ctx.fillText(`${pct.toFixed(1)}%`, pos.x, pos.y + 7);
+        });
+        ctx.restore();
+      }
+    };
+
+    // ==================== INIT ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('[data-filter-wrapper]')) {
+          document.querySelectorAll('.filter-menu').forEach(m => m.classList.add('hidden'));
+        }
+      });
+      loadInitialData();
+    });
+
+    async function loadInitialData() {
+      const statusEl = document.getElementById('dataStatus');
+      try {
+        const res = await fetch('./sales_data.json?t=' + Date.now());
+        if (res.ok) {
+          const json = await res.json();
+          if (Array.isArray(json.rows) && json.rows.length > 0) {
+            rawData = applySalesPersonRules(json.rows);
+            teamTargets = mergeTargets(json.targets);
+            const lastDate = getLastInvoiceDateFormatted(rawData);
+            statusEl.textContent = `Loaded sales_data.json (${rawData.length} rows) • As Of ${lastDate}`;
+            afterDataLoaded();
+            return;
+          }
+        }
+      } catch (e) {}
+
+      const cached = localStorage.getItem('kallatra_sales_dashboard_v2');
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed.rows) && parsed.rows.length > 0) {
+            rawData = applySalesPersonRules(parsed.rows);
+            teamTargets = mergeTargets(parsed.targets);
+            const lastDate = getLastInvoiceDateFormatted(rawData);
+            statusEl.textContent = `Loaded saved browser data (${rawData.length} rows) • As Of ${lastDate}`;
+            afterDataLoaded();
+            return;
+          }
+        } catch (e) {}
+      }
+
+      rawData = applySalesPersonRules(SAMPLE_DATA);
+      teamTargets = mergeTargets(null);
+      statusEl.textContent = `Sample preview (${rawData.length} rows) • As Of ${getLastInvoiceDateFormatted(rawData)}`;
+      afterDataLoaded();
+    }
+
+    function afterDataLoaded() {
+      populateSlicers();
+      document.getElementById('recordBadge').textContent = `${rawData.length.toLocaleString()} records`;
+      applyFilters();
+    }
+
+    // ==================== UNIFIED MULTI-SELECT FILTER ENGINE ====================
+    function toggleFilterMenu(e, key) {
+      e.stopPropagation();
+      const target = document.getElementById(`menu-${key}`);
+      const isHidden = target.classList.contains('hidden');
+      document.querySelectorAll('.filter-menu').forEach(m => m.classList.add('hidden'));
+      if (isHidden) target.classList.remove('hidden');
+    }
+
+    function setFilterAll(key, selectAll) {
+      const f = filters[key];
+      f.selected = selectAll ? new Set(f.options) : new Set();
+      f.lastIdx = null;
+      renderFilterList(key);
+      applyFilters();
+    }
+
+    function renderFilterList(key) {
+      const f = filters[key];
+      const list = document.getElementById(`list-${key}`);
+      if (!list) return;
+
+      list.innerHTML = f.options.map((opt, idx) => {
+        const checked = f.selected.has(opt);
+        const safeOpt = String(opt).replace(/'/g, "\\'");
+        return `
+          <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-50 cursor-pointer text-xs text-slate-700 select-none" onclick="handleFilterItemClick(event, '${key}', ${idx}, '${safeOpt}')">
+            <input type="checkbox" ${checked ? 'checked' : ''} class="rounded text-rashmi focus:ring-rashmi/30 pointer-events-none" />
+            <span class="truncate">${f.format(opt)}</span>
+          </label>
+        `;
+      }).join('');
+
+      updateFilterLabel(key);
+    }
+
+    function handleFilterItemClick(e, key, idx, value) {
+      e.preventDefault();
+      const f = filters[key];
+
+      if (e.shiftKey && f.lastIdx !== null) {
+        const start = Math.min(f.lastIdx, idx);
+        const end = Math.max(f.lastIdx, idx);
+        for (let i = start; i <= end; i++) {
+          f.selected.add(f.options[i]);
+        }
+      } else {
+        if (f.selected.has(value)) f.selected.delete(value);
+        else f.selected.add(value);
+        f.lastIdx = idx;
+      }
+
+      renderFilterList(key);
+      applyFilters();
+    }
+
+    function updateFilterLabel(key) {
+      const f = filters[key];
+      const labelEl = document.getElementById(`label-${key}`);
+      if (!labelEl) return;
+
+      if (f.selected.size === 0) {
+        labelEl.textContent = f.noneLabel;
+      } else if (f.selected.size === f.options.length && f.options.length > 0) {
+        labelEl.textContent = f.allLabel;
+      } else if (f.selected.size === 1) {
+        labelEl.textContent = f.format([...f.selected][0]);
+      } else if (key === 'channel' && f.selected.size === 2 && f.selected.has('Retail') && f.selected.has('RPJ')) {
+        labelEl.textContent = 'RP + RPJ';
+      } else {
+        labelEl.textContent = `${f.selected.size} selected`;
+      }
+    }
+
+    function populateSlicers() {
+      const months = [...new Set(rawData.map(r => r.month))].sort();
+      const sps = [...new Set(rawData.map(r => r.salesPerson))].sort();
+
+      filters.month.options = months;
+      filters.month.selected = new Set(months);
+
+      filters.salesPerson.options = sps;
+      filters.salesPerson.selected = new Set(sps);
+
+      ['channel', 'month', 'product', 'salesPerson'].forEach(renderFilterList);
+    }
+
+    function resetFilters() {
+      if (currentPage === 'targets') {
+        filters.month.selected = new Set(filters.month.options);
+        filters.month.lastIdx = null;
+        renderFilterList('month');
+      } else {
+        ['channel', 'month', 'product', 'salesPerson'].forEach(key => {
+          filters[key].selected = new Set(filters[key].options);
+          filters[key].lastIdx = null;
+          renderFilterList(key);
+        });
+      }
+      applyFilters();
+    }
+
+    function getActiveMonthsCount() {
+      return Math.max(0, filters.month.selected.size);
+    }
+
+    function getPeriodBadgeText() {
+      const f = filters.month;
+      if (f.selected.size === 0) return 'No Month';
+      if (f.selected.size === f.options.length) return 'All Months';
+      if (f.selected.size === 1) return formatMonth([...f.selected][0]);
+      return `${f.selected.size} Months Selected`;
+    }
+
+    function getFilteredData(ignoreMonth = false) {
+      return rawData.filter(r => {
+        if (!filters.channel.selected.has(r.channel)) return false;
+        if (!ignoreMonth && !filters.month.selected.has(r.month)) return false;
+        if (!filters.product.selected.has(r.product)) return false;
+        if (!filters.salesPerson.selected.has(r.salesPerson)) return false;
+        return true;
+      });
+    }
+
+    // ==================== EXCEL & JSON HANDLERS (TIMEZONE FIXED) ====================
+    function normalizeProduct(p) {
+      const s = String(p || '').trim();
+      if (/^rashmi$/i.test(s)) return 'Rashmi';
+      if (/^panther$/i.test(s)) return 'Panther';
+      return 'Others';
+    }
+
+    function normalizeChannel(c) {
+      const s = String(c || '').trim().toLowerCase();
+      if (s === 'project' || s === 'pj') return 'Project';
+      if (s === 'rpj') return 'RPJ';
+      return 'Retail';
+    }
+
+    function parseExcelDate(val) {
+      let d = null;
+      if (val instanceof Date && !isNaN(val)) {
+        d = val;
+      } else if (typeof val === 'number') {
+        d = new Date(Math.round((val - 25569) * 86400 * 1000));
+        const y = d.getUTCFullYear();
+        const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+        const day = String(d.getUTCDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      } else {
+        const parsed = new Date(String(val));
+        if (!isNaN(parsed)) d = parsed;
+      }
+      if (!d) return '';
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function handleExcelUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: true });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const sheetRows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+          const parsedRows = [];
+
+          for (const r of sheetRows) {
+            const dateStr = parseExcelDate(r['Date']);
+            const qty = parseFloat(r['Quantity']) || 0;
+            if (!dateStr || qty === 0) continue;
+            parsedRows.push({
+              date: dateStr,
+              month: dateStr.slice(0, 7),
+              party: String(r['Particulars'] || 'Unknown').trim(),
+              address: String(r['Buyer Address'] || '').trim(),
+              salesPerson: normalizeSalesPerson(r['Sales Person'], dateStr),
+              product: normalizeProduct(r['Product']),
+              rawProduct: String(r['Product'] || '').trim(),
+              qty: Math.round(qty * 100) / 100,
+              channel: normalizeChannel(r['RP/RPJ/PJ'])
+            });
+          }
+
+          if (parsedRows.length === 0) {
+            alert('No valid sales rows found. Check column headers: Date, Particulars, Buyer Address, Sales Person, Product, Quantity, RP/RPJ/PJ');
+            return;
+          }
+
+          rawData = parsedRows;
+          localStorage.setItem('kallatra_sales_dashboard_v2', JSON.stringify({ rows: rawData, targets: teamTargets }));
+          const lastDate = getLastInvoiceDateFormatted(rawData);
+          document.getElementById('dataStatus').textContent = `Uploaded ${file.name} (${rawData.length} rows) • As Of ${lastDate}`;
+          afterDataLoaded();
+        } catch (err) {
+          alert('Error reading Excel file: ' + err.message);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+      event.target.value = '';
+    }
+
+    function exportJSON() {
+      const payload = {
+        updatedAt: new Date().toISOString(),
+        targets: teamTargets,
+        rows: rawData
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'sales_data.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function handleJsonUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const json = JSON.parse(e.target.result);
+          if (Array.isArray(json.rows)) {
+            rawData = applySalesPersonRules(json.rows);
+            teamTargets = mergeTargets(json.targets);
+            localStorage.setItem('kallatra_sales_dashboard_v2', JSON.stringify({ rows: rawData, targets: teamTargets }));
+            const lastDate = getLastInvoiceDateFormatted(rawData);
+            document.getElementById('dataStatus').textContent = `Loaded ${file.name} (${rawData.length} rows) • As Of ${lastDate}`;
+            afterDataLoaded();
+          } else {
+            alert('Invalid sales_data.json format.');
+          }
+        } catch (err) {
+          alert('Could not parse JSON: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // ==================== HELPERS & NAVIGATION ====================
+    function formatMonth(ym) {
+      if (!ym || !ym.includes('-')) return ym;
+      const [y, m] = ym.split('-');
+      const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${names[parseInt(m, 10) - 1]} ${y.slice(2)}`;
+    }
+
+    function applyFilters() {
+      if (currentPage === 'overview') renderOverview();
+      else if (currentPage === 'targets') renderTargets();
+      else if (currentPage === 'dealers') renderDealerMatrix();
+    }
+
+    function switchPage(page) {
+      currentPage = page;
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`page-${page}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.page === page);
+      });
+
+      document.querySelectorAll('[data-filter-wrapper]').forEach(el => {
+        const key = el.getAttribute('data-filter-wrapper');
+        if (page === 'targets' && key !== 'month') {
+          el.classList.add('hidden');
+        } else {
+          el.classList.remove('hidden');
+        }
+      });
+
+      const titles = {
+        overview: ['Sales Overview', 'FY 2026-27 • Panther, Rashmi & Others'],
+        targets: ['Targets & Team Performance', 'WhatsApp-Ready Tables • ASO/SSO, ASM & RSM'],
+        dealers: ['Dealer / Builder Matrix', 'Monthly activity heatmap (Dec → Apr)']
+      };
+      document.getElementById('pageTitle').textContent = titles[page][0];
+      document.getElementById('pageSubtitle').textContent = titles[page][1];
+
+      if (window.innerWidth < 1024) toggleSidebar(false);
+      applyFilters();
+    }
+
+    function toggleSidebar(force) {
+      const sb = document.getElementById('sidebar');
+      if (typeof force === 'boolean') sb.classList.toggle('-translate-x-full', !force);
+      else sb.classList.toggle('-translate-x-full');
+    }
+
+    function fmt(n) {
+      return Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function destroyChart(key) {
+      if (charts[key]) { charts[key].destroy(); delete charts[key]; }
+    }
+
+    function setNewAcctTab(tab) {
+      newAcctTab = tab;
+      document.getElementById('newTabDealers').className = tab === 'dealers'
+        ? 'px-2.5 py-1 rounded-md font-medium bg-white text-slate-900 shadow-sm'
+        : 'px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900';
+      document.getElementById('newTabProjects').className = tab === 'projects'
+        ? 'px-2.5 py-1 rounded-md font-medium bg-white text-slate-900 shadow-sm'
+        : 'px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900';
+      renderNewAccountsTable();
+    }
+
+    // ==================== PAGE 1: OVERVIEW ====================
+    function renderOverview() {
+      const rows = getFilteredData();
+      let total = 0, rashmi = 0, panther = 0, others = 0;
+      const distinctDealers = new Set();
+      const distinctProjects = new Set();
+      let directTotal = 0, directR = 0, directP = 0, directO = 0;
+
+      rows.forEach(r => {
+        total += r.qty;
+        if (r.product === 'Rashmi') rashmi += r.qty;
+        else if (r.product === 'Panther') panther += r.qty;
+        else others += r.qty;
+
+        if (r.channel === 'Retail' || r.channel === 'RPJ') distinctDealers.add(r.party);
+        if (r.channel === 'Project') distinctProjects.add(r.party);
+
+        if (String(r.salesPerson).toLowerCase() === 'direct') {
+          directTotal += r.qty;
+          if (r.product === 'Rashmi') directR += r.qty;
+          else if (r.product === 'Panther') directP += r.qty;
+          else directO += r.qty;
+        }
+      });
+
+      const monthlyTargetSum = Object.values(teamTargets).reduce((acc, t) => acc + (Number(t.target) || 0), 0);
+      const periodTarget = monthlyTargetSum * getActiveMonthsCount();
+      const achPct = periodTarget > 0 ? (total / periodTarget) * 100 : 0;
+
+      document.getElementById('kpiTotal').textContent = fmt(total);
+      document.getElementById('kpiAchievementPct').textContent = periodTarget > 0 ? `${achPct.toFixed(1)}% of ${periodTarget.toLocaleString()} MT target` : '0.0% of target';
+      document.getElementById('kpiRashmi').textContent = fmt(rashmi);
+      document.getElementById('kpiRashmiShare').textContent = `${total ? ((rashmi / total) * 100).toFixed(1) : '0.0'}% share`;
+      document.getElementById('kpiPanther').textContent = fmt(panther);
+      document.getElementById('kpiPantherShare').textContent = `${total ? ((panther / total) * 100).toFixed(1) : '0.0'}% share`;
+      document.getElementById('kpiOthers').textContent = fmt(others);
+      document.getElementById('kpiOthersShare').textContent = `${total ? ((others / total) * 100).toFixed(1) : '0.0'}% share`;
+      document.getElementById('kpiDistinctDealers').textContent = distinctDealers.size.toLocaleString();
+      document.getElementById('kpiProjectCustomers').textContent = distinctProjects.size.toLocaleString();
+
+      const byMonth = {};
+      rows.forEach(r => {
+        if (!byMonth[r.month]) byMonth[r.month] = { Rashmi: 0, Panther: 0, Others: 0 };
+        byMonth[r.month][r.product] += r.qty;
+      });
+      const mKeys = Object.keys(byMonth).sort();
+      destroyChart('monthlyTrend');
+      charts.monthlyTrend = new Chart(document.getElementById('monthlyTrendChart'), {
+        type: 'bar',
+        plugins: [stackedBarLabelsPlugin],
+        data: {
+          labels: mKeys.map(formatMonth),
+          datasets: [
+            { label: 'Rashmi', data: mKeys.map(m => +byMonth[m].Rashmi.toFixed(2)), backgroundColor: '#DC2626', maxBarThickness: 56, borderRadius: 2 },
+            { label: 'Panther', data: mKeys.map(m => +byMonth[m].Panther.toFixed(2)), backgroundColor: '#EA580C', maxBarThickness: 56, borderRadius: 2 },
+            { label: 'Others', data: mKeys.map(m => +byMonth[m].Others.toFixed(2)), backgroundColor: '#0F766E', maxBarThickness: 56, borderRadius: 2 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 20 } },
+          scales: {
+            x: { stacked: true, grid: { display: false } },
+            y: { stacked: true, grace: '10%' }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${fmt(ctx.raw)} MT` } }
+          }
+        }
+      });
+
+      const chMap = { Retail: 0, RPJ: 0, Project: 0 };
+      rows.forEach(r => { chMap[r.channel] = (chMap[r.channel] || 0) + r.qty; });
+      const chTotal = chMap.Retail + chMap.RPJ + chMap.Project;
+      const chItems = [
+        { label: 'Retail (RP)', val: chMap.Retail, color: '#0F172A' },
+        { label: 'RPJ', val: chMap.RPJ, color: '#DC2626' },
+        { label: 'Project (PJ)', val: chMap.Project, color: '#EA580C' }
+      ];
+      destroyChart('channelDonut');
+      charts.channelDonut = new Chart(document.getElementById('channelDonutChart'), {
+        type: 'doughnut',
+        plugins: [channelDonutLabelsPlugin],
+        data: {
+          labels: chItems.map(i => i.label),
+          datasets: [{
+            data: chItems.map(i => +i.val.toFixed(2)),
+            backgroundColor: chItems.map(i => i.color),
+            borderWidth: 2,
+            borderColor: '#FFFFFF'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '46%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { boxWidth: 11, font: { size: 11, weight: '600' }, padding: 14 }
+            },
+            tooltip: {
+              callbacks: {
+                label: ctx => {
+                  const pct = chTotal ? ((ctx.raw / chTotal) * 100).toFixed(1) : '0.0';
+                  return `${ctx.label}: ${fmt(ctx.raw)} MT (${pct}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+
+      renderNewAccountsTable();
+
+      const teamTotal = Math.max(0, total - directTotal);
+      const teamR = Math.max(0, rashmi - directR);
+      const teamP = Math.max(0, panther - directP);
+      const teamO = Math.max(0, others - directO);
+      const directPct = total ? (directTotal / total) * 100 : 0;
+      const teamPct = total ? (teamTotal / total) * 100 : 0;
+
+      destroyChart('directTeam');
+      charts.directTeam = new Chart(document.getElementById('directTeamChart'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Team Sales', 'Direct Sales'],
+          datasets: [{
+            data: [+teamTotal.toFixed(2), +directTotal.toFixed(2)],
+            backgroundColor: ['#DC2626', '#0F172A'],
+            borderWidth: 2,
+            borderColor: '#FFFFFF'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: ctx => {
+                  const pct = total ? ((ctx.raw / total) * 100).toFixed(1) : '0.0';
+                  return `${ctx.label}: ${fmt(ctx.raw)} MT (${pct}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+
+      document.getElementById('directTeamSummary').innerHTML = `
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
+          <div>
+            <p class="font-bold text-slate-900">Direct Sales</p>
+            <p class="text-[10px] text-slate-600">R: ${fmt(directR)} • P: ${fmt(directP)} • O: ${fmt(directO)}</p>
+          </div>
+          <div class="text-right">
+            <p class="font-bold text-slate-900">${fmt(directTotal)} MT</p>
+            <p class="text-[10px] text-slate-600">${directPct.toFixed(1)}%</p>
+          </div>
+        </div>
+        <div class="p-2.5 rounded-lg bg-red-50/70 border border-red-200 flex items-center justify-between">
+          <div>
+            <p class="font-bold text-rashmi">Team Sales</p>
+            <p class="text-[10px] text-slate-600">R: ${fmt(teamR)} • P: ${fmt(teamP)} • O: ${fmt(teamO)}</p>
+          </div>
+          <div class="text-right">
+            <p class="font-bold text-rashmi">${fmt(teamTotal)} MT</p>
+            <p class="text-[10px] text-slate-600">${teamPct.toFixed(1)}%</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderNewAccountsTable() {
+      const firstDateDealer = {};
+      const firstDateProject = {};
+      rawData.forEach(r => {
+        if (r.channel === 'Retail' || r.channel === 'RPJ') {
+          if (!firstDateDealer[r.party] || r.date < firstDateDealer[r.party]) firstDateDealer[r.party] = r.date;
+        } else if (r.channel === 'Project') {
+          if (!firstDateProject[r.party] || r.date < firstDateProject[r.party]) firstDateProject[r.party] = r.date;
+        }
+      });
+
+      const newDealers = {};
+      const newProjects = {};
+      rawData.forEach(r => {
+        if (!filters.month.selected.has(r.month)) return;
+        if (!filters.product.selected.has(r.product)) return;
+        if (!filters.salesPerson.selected.has(r.salesPerson)) return;
+
+        if (r.channel === 'Retail' || r.channel === 'RPJ') {
+          const fd = firstDateDealer[r.party];
+          if (fd && filters.month.selected.has(fd.slice(0, 7))) {
+            if (!newDealers[r.party]) newDealers[r.party] = { party: r.party, firstDate: fd, salesPerson: r.salesPerson, qty: 0 };
+            newDealers[r.party].qty += r.qty;
+          }
+        } else if (r.channel === 'Project') {
+          const fd = firstDateProject[r.party];
+          if (fd && filters.month.selected.has(fd.slice(0, 7))) {
+            if (!newProjects[r.party]) newProjects[r.party] = { party: r.party, firstDate: fd, salesPerson: r.salesPerson, qty: 0 };
+            newProjects[r.party].qty += r.qty;
+          }
+        }
+      });
+
+      const dealerList = Object.values(newDealers).sort((a, b) => b.firstDate.localeCompare(a.firstDate) || b.qty - a.qty);
+      const projectList = Object.values(newProjects).sort((a, b) => b.firstDate.localeCompare(a.firstDate) || b.qty - a.qty);
+
+      document.getElementById('newDealersCount').textContent = dealerList.length;
+      document.getElementById('newProjectsCount').textContent = projectList.length;
+      document.getElementById('newAcctNameHeader').textContent = newAcctTab === 'dealers' ? 'Dealer Name (RP + RPJ)' : 'Project Customer Name (PJ)';
+
+      const activeList = newAcctTab === 'dealers' ? dealerList : projectList;
+      document.getElementById('newAccountsBody').innerHTML = activeList.length
+        ? activeList.slice(0, 100).map(item => `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-3 font-medium text-slate-800">${item.party}</td>
+              <td class="py-2 px-2 text-slate-500 whitespace-nowrap">${item.firstDate}</td>
+              <td class="py-2 px-2 text-slate-600">${item.salesPerson}</td>
+              <td class="py-2 px-3 text-right font-semibold text-slate-900">${fmt(item.qty)}</td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="4" class="py-6 text-center text-slate-400">No new accounts in selected period.</td></tr>`;
+    }
+
+    // ==================== PAGE 2: TARGETS & TEAM (CENTERED + DARKER RED BADGE) ====================
+    function pctBadgeClass(pct) {
+      if (pct === null) return 'text-slate-400';
+      if (pct >= 90) return 'bg-green-700 text-white';
+      if (pct >= 70) return 'bg-emerald-100 text-emerald-800';
+      if (pct >= 40) return 'bg-amber-100 text-amber-900';
+      return 'bg-red-700 text-white';
+    }
+
+    function renderTargets() {
+      const rows = rawData.filter(r => filters.month.selected.has(r.month));
+      const monthMultiplier = getActiveMonthsCount();
+      const periodText = getPeriodBadgeText();
+      const asOfDate = getLastInvoiceDateFormatted(rawData);
+
+      document.getElementById('asoPeriodBadge').textContent = periodText;
+      document.getElementById('asmPeriodBadge').textContent = periodText;
+      document.getElementById('asoSubtitle').textContent = `Kallatra Core LLP • Units in MT • As Of ${asOfDate}`;
+
+      const bySP = {};
+      rows.forEach(r => {
+        let spKey = r.salesPerson;
+        if (spKey === 'Kasargod') spKey = 'Abdul Fathah';
+        else if (spKey === 'Malappuram') spKey = 'Ameer';
+
+        if (!bySP[spKey]) bySP[spKey] = { Rashmi: 0, Panther: 0, Others: 0, total: 0 };
+        bySP[spKey][r.product] += r.qty;
+        bySP[spKey].total += r.qty;
+      });
+
+      let grandTarget = 0;
+      Object.values(teamTargets).forEach(cfg => { grandTarget += (Number(cfg.target) || 0) * monthMultiplier; });
+      let grandR = 0, grandP = 0, grandO = 0, grandT = 0;
+      rows.forEach(r => {
+        if (r.product === 'Rashmi') grandR += r.qty;
+        else if (r.product === 'Panther') grandP += r.qty;
+        else grandO += r.qty;
+        grandT += r.qty;
+      });
+
+      const asoHtml = Object.entries(teamTargets)
+        .filter(([, cfg]) => cfg.showInAso)
+        .map(([key, cfg], idx) => {
+          const d = bySP[key] || { Rashmi: 0, Panther: 0, Others: 0, total: 0 };
+          const tVal = (Number(cfg.target) || 0) * monthMultiplier;
+          const pct = tVal > 0 ? (d.total / tVal) * 100 : null;
+          const rowBg = idx % 2 === 1 ? 'bg-slate-50/70' : 'bg-white';
+          return `
+            <tr class="${rowBg}">
+              <td class="py-2 px-2 font-semibold text-slate-900 border-r leading-tight">${cfg.label}</td>
+              <td class="py-2 px-1.5 font-medium text-slate-700 border-r">${tVal ? tVal.toLocaleString() : '-'}</td>
+              <td class="py-2 px-1.5 font-semibold text-rashmi border-r">${d.Rashmi ? fmt(d.Rashmi) : '-'}</td>
+              <td class="py-2 px-1.5 font-semibold text-panther border-r">${d.Panther ? fmt(d.Panther) : '-'}</td>
+              <td class="py-2 px-1.5 font-semibold text-others border-r">${d.Others ? fmt(d.Others) : '-'}</td>
+              <td class="py-2 px-1.5 font-bold text-slate-900 border-r">${fmt(d.total)}</td>
+              <td class="py-2 px-1.5">
+                ${pct === null ? '<span class="text-slate-400">-</span>' : `<span class="inline-block px-2 py-0.5 rounded font-bold text-[11px] ${pctBadgeClass(pct)}">${pct.toFixed(1)}%</span>`}
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+      const grandPct = grandTarget ? (grandT / grandTarget) * 100 : null;
+      document.getElementById('asoTableBody').innerHTML = asoHtml;
+      document.getElementById('asoTableFoot').innerHTML = `
+        <tr>
+          <td class="py-2.5 px-2 border-r border-slate-700">Total</td>
+          <td class="py-2.5 px-1.5 border-r border-slate-700">${grandTarget.toLocaleString()}</td>
+          <td class="py-2.5 px-1.5 border-r border-slate-700">${fmt(grandR)}</td>
+          <td class="py-2.5 px-1.5 border-r border-slate-700">${fmt(grandP)}</td>
+          <td class="py-2.5 px-1.5 border-r border-slate-700">${fmt(grandO)}</td>
+          <td class="py-2.5 px-1.5 border-r border-slate-700">${fmt(grandT)}</td>
+          <td class="py-2.5 px-1.5">${grandPct === null ? '-' : `<span class="inline-block px-2 py-0.5 rounded font-bold text-[11px] ${grandPct >= 90 ? 'bg-green-600 text-white' : grandPct < 40 ? 'bg-red-700 text-white' : 'bg-white/15 text-white'}">${grandPct.toFixed(1)}%</span>`}</td>
+        </tr>
+      `;
+
+      document.getElementById('tgtTotalTarget').textContent = grandTarget.toLocaleString();
+      document.getElementById('tgtTotalAch').textContent = fmt(grandT);
+      document.getElementById('tgtTotalPct').textContent = grandPct === null ? '0.00%' : `${grandPct.toFixed(2)}%`;
+
+      document.getElementById('asmRsmTableBody').innerHTML = ASM_RSM_GROUPS.map((g, idx) => {
+        let r = 0, p = 0, o = 0, total = 0;
+        g.members.forEach(m => {
+          const d = bySP[m];
+          if (d) { r += d.Rashmi; p += d.Panther; o += d.Others; total += d.total; }
+        });
+        const tVal = g.target * monthMultiplier;
+        const pct = tVal > 0 ? (total / tVal) * 100 : null;
+        const rowBg = idx % 2 === 1 ? 'bg-slate-50/70' : 'bg-white';
+        return `
+          <tr class="${rowBg}">
+            <td class="py-2.5 px-2 font-semibold text-slate-900 border-r leading-tight">${g.name}</td>
+            <td class="py-2.5 px-1.5 font-medium text-slate-700 border-r">${tVal ? tVal.toLocaleString() : '-'}</td>
+            <td class="py-2.5 px-1.5 font-semibold text-rashmi border-r">${r ? fmt(r) : '-'}</td>
+            <td class="py-2.5 px-1.5 font-semibold text-panther border-r">${p ? fmt(p) : '-'}</td>
+            <td class="py-2.5 px-1.5 font-semibold text-others border-r">${o ? fmt(o) : '-'}</td>
+            <td class="py-2.5 px-1.5 font-bold text-slate-900 border-r">${fmt(total)}</td>
+            <td class="py-2.5 px-1.5">
+              ${pct === null ? '<span class="text-slate-400">-</span>' : `<span class="inline-block px-2 py-0.5 rounded font-bold text-[11px] ${pctBadgeClass(pct)}">${pct.toFixed(1)}%</span>`}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openTargetModal() {
+      const body = document.getElementById('targetModalBody');
+      body.innerHTML = Object.entries(teamTargets).map(([k, v]) => `
+        <div class="flex items-center justify-between gap-3">
+          <label class="text-xs font-medium text-slate-700">${v.label}</label>
+          <input type="number" data-target-key="${k}" value="${v.target}" class="w-24 text-right text-xs border border-slate-300 rounded-md px-2 py-1 focus:outline-none focus:ring-2 focus:ring-rashmi/30" />
+        </div>
+      `).join('');
+      const modal = document.getElementById('targetModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeTargetModal() {
+      const modal = document.getElementById('targetModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveTargetsFromModal() {
+      document.querySelectorAll('[data-target-key]').forEach(inp => {
+        teamTargets[inp.dataset.targetKey].target = Math.max(0, parseFloat(inp.value) || 0);
+      });
+      localStorage.setItem('kallatra_sales_dashboard_v2', JSON.stringify({ rows: rawData, targets: teamTargets }));
+      closeTargetModal();
+      renderTargets();
+    }
+
+    // ==================== PAGE 3: DEALER / BUILDER MATRIX (DEC -> APR, ALLCARE AT BOTTOM) ====================
+    function getDynamicEntityLabels() {
+      const hasR = filters.channel.selected.has('Retail');
+      const hasRPJ = filters.channel.selected.has('RPJ');
+      const hasP = filters.channel.selected.has('Project');
+
+      if (hasP && !hasR && !hasRPJ) {
+        return {
+          col: 'Builder/Customer Name',
+          title: 'Builder/Customer Name — Monthly Sales Activity',
+          top10: 'Top 10 Builders/Customers by Quantity (MT)',
+          search: 'Search builder/customer name, phone...'
+        };
+      }
+      if (!hasP && (hasR || hasRPJ)) {
+        return {
+          col: 'Dealer Name',
+          title: 'Dealer Name — Monthly Sales Activity',
+          top10: 'Top 10 Dealers by Quantity (MT)',
+          search: 'Search dealer name, phone...'
+        };
+      }
+      return {
+        col: 'Dealer / Builder Name',
+        title: 'Dealer / Builder Name — Monthly Sales Activity',
+        top10: 'Top 10 Dealers / Builders by Quantity (MT)',
+        search: 'Search dealer / builder name, phone...'
+      };
+    }
+
+    function renderDealerMatrix() {
+      const labels = getDynamicEntityLabels();
+      document.getElementById('dealerMatrixTitle').textContent = labels.title;
+      document.getElementById('top10Title').textContent = labels.top10;
+      document.getElementById('dealerSearch').placeholder = labels.search;
+
+      const statusFilter = document.getElementById('dealerStatusFilter').value;
+      const search = document.getElementById('dealerSearch').value.trim().toLowerCase();
+      const displayMonths = [...filters.month.options].reverse();
+
+      const dealersInvoicedSet = new Set();
+      const projectsInvoicedSet = new Set();
+      rawData.forEach(r => {
+        if (!filters.month.selected.has(r.month)) return;
+        if (!filters.product.selected.has(r.product)) return;
+        if (!filters.salesPerson.selected.has(r.salesPerson)) return;
+        if (r.channel === 'Retail' || r.channel === 'RPJ') dealersInvoicedSet.add(r.party);
+        else if (r.channel === 'Project') projectsInvoicedSet.add(r.party);
+      });
+      document.getElementById('dmKpiDealersInvoiced').textContent = dealersInvoicedSet.size.toLocaleString();
+      document.getElementById('dmKpiProjectsInvoiced').textContent = projectsInvoicedSet.size.toLocaleString();
+
+      const baseRows = getFilteredData(true);
+      const activeRows = baseRows.filter(r => filters.month.selected.has(r.month));
+
+      const matrix = {};
+      baseRows.forEach(r => {
+        if (!matrix[r.party]) matrix[r.party] = { months: {}, address: r.address };
+        matrix[r.party].months[r.month] = (matrix[r.party].months[r.month] || 0) + r.qty;
+      });
+
+      const activeTotals = {};
+      activeRows.forEach(r => {
+        activeTotals[r.party] = (activeTotals[r.party] || 0) + r.qty;
+      });
+
+      const allcareInfo = { party: PINNED_BOTTOM_NAME, months: {}, address: '', totalSel: 0 };
+      rawData.forEach(r => {
+        if (!isAllcare(r.party)) return;
+        allcareInfo.party = r.party;
+        allcareInfo.months[r.month] = (allcareInfo.months[r.month] || 0) + r.qty;
+        if (filters.month.selected.has(r.month)) {
+          allcareInfo.totalSel += r.qty;
+        }
+      });
+
+      let maxCell = 1;
+      const entries = Object.entries(matrix)
+        .filter(([party]) => !isAllcare(party))
+        .map(([party, info]) => {
+          const totalSel = activeTotals[party] || 0;
+          Object.values(info.months).forEach(v => { if (v > maxCell) maxCell = v; });
+          return { party, ...info, totalSel };
+        });
+
+      Object.values(allcareInfo.months).forEach(v => { if (v > maxCell) maxCell = v; });
+
+      const filtered = entries.filter(e => {
+        if (statusFilter === 'ACTIVE' && e.totalSel <= 0) return false;
+        if (statusFilter === 'DORMANT' && e.totalSel > 0) return false;
+        if (search && !e.party.toLowerCase().includes(search) && !e.address.toLowerCase().includes(search)) return false;
+        return true;
+      }).sort((a, b) => b.totalSel - a.totalSel);
+
+      document.getElementById('dealerMatrixHead').innerHTML = `
+        <tr>
+          <th class="py-2.5 px-3 text-left font-semibold sticky left-0 bg-slate-100 min-w-[210px]">${labels.col}</th>
+          ${displayMonths.map(m => `<th class="py-2.5 px-2 text-right font-semibold whitespace-nowrap">${formatMonth(m)}</th>`).join('')}
+          <th class="py-2.5 px-3 text-right font-bold text-slate-900 whitespace-nowrap">Total (Sel.)</th>
+        </tr>
+      `;
+
+      const renderMatrixRow = (e, isPinned = false) => `
+        <tr class="${isPinned ? 'bg-amber-50/90 border-t-2 border-amber-400' : 'hover:bg-slate-50'}">
+          <td class="py-2 px-3 font-${isPinned ? 'bold' : 'medium'} text-slate-900 sticky left-0 ${isPinned ? 'bg-amber-50' : 'bg-white'} border-r border-slate-100">${e.party}</td>
+          ${displayMonths.map(m => {
+            const v = e.months[m] || 0;
+            if (!v) return `<td class="py-2 px-2 text-right text-slate-300">-</td>`;
+            const alpha = Math.min(0.85, 0.10 + (v / maxCell) * 0.75);
+            const textColor = alpha > 0.48 ? 'text-white font-semibold' : 'text-slate-800';
+            return `<td class="py-2 px-2 text-right heatmap-cell ${textColor}" style="background-color:rgba(220,38,38,${alpha.toFixed(2)})">${v.toFixed(1)}</td>`;
+          }).join('')}
+          <td class="py-2 px-3 text-right font-bold text-slate-900 border-l border-slate-100">${fmt(e.totalSel)}</td>
+        </tr>
+      `;
+
+      document.getElementById('dealerMatrixBody').innerHTML =
+        filtered.slice(0, 200).map(e => renderMatrixRow(e, false)).join('') +
+        renderMatrixRow(allcareInfo, true);
+
+      const top10 = [...entries, allcareInfo].filter(e => e.totalSel > 0).sort((a, b) => b.totalSel - a.totalSel).slice(0, 10);
+      destroyChart('top10Dealers');
+      charts.top10Dealers = new Chart(document.getElementById('top10DealersChart'), {
+        type: 'bar',
+        data: {
+          labels: top10.map(x => x.party.length > 26 ? x.party.slice(0, 26) + '…' : x.party),
+          datasets: [{
+            label: 'Quantity (MT)',
+            data: top10.map(x => +x.totalSel.toFixed(2)),
+            backgroundColor: '#DC2626',
+            borderRadius: 4
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+  </script>
+</body>
+</html>
