@@ -460,13 +460,6 @@
               </table>
             </div>
           </div>
-
-          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-            <h3 id="top10Title" class="text-sm font-bold text-slate-900 mb-4">Top 10 Dealers / Builders by Quantity (MT)</h3>
-            <div class="h-72">
-              <canvas id="top10DealersChart"></canvas>
-            </div>
-          </div>
         </section>
 
       </main>
@@ -1450,7 +1443,6 @@
         return {
           col: 'Builder/Customer Name',
           title: 'Builder/Customer Name — Monthly Sales Activity',
-          top10: 'Top 10 Builders/Customers by Quantity (MT)',
           search: 'Search builder/customer name, phone...'
         };
       }
@@ -1458,14 +1450,12 @@
         return {
           col: 'Dealer Name',
           title: 'Dealer Name — Monthly Sales Activity',
-          top10: 'Top 10 Dealers by Quantity (MT)',
           search: 'Search dealer name, phone...'
         };
       }
       return {
         col: 'Dealer / Builder Name',
         title: 'Dealer / Builder Name — Monthly Sales Activity',
-        top10: 'Top 10 Dealers / Builders by Quantity (MT)',
         search: 'Search dealer / builder name, phone...'
       };
     }
@@ -1473,7 +1463,6 @@
     function renderDealerMatrix() {
       const labels = getDynamicEntityLabels();
       document.getElementById('dealerMatrixTitle').textContent = labels.title;
-      document.getElementById('top10Title').textContent = labels.top10;
       document.getElementById('dealerSearch').placeholder = labels.search;
 
       const statusFilter = document.getElementById('dealerStatusFilter').value;
@@ -1559,27 +1548,6 @@
       document.getElementById('dealerMatrixBody').innerHTML =
         filtered.slice(0, 200).map(e => renderMatrixRow(e, false)).join('') +
         renderMatrixRow(allcareInfo, true);
-
-      const top10 = [...entries, allcareInfo].filter(e => e.totalSel > 0).sort((a, b) => b.totalSel - a.totalSel).slice(0, 10);
-      destroyChart('top10Dealers');
-      charts.top10Dealers = new Chart(document.getElementById('top10DealersChart'), {
-        type: 'bar',
-        data: {
-          labels: top10.map(x => x.party.length > 26 ? x.party.slice(0, 26) + '…' : x.party),
-          datasets: [{
-            label: 'Quantity (MT)',
-            data: top10.map(x => +x.totalSel.toFixed(2)),
-            backgroundColor: '#DC2626',
-            borderRadius: 4
-          }]
-        },
-        options: {
-          indexAxis: 'y',
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } }
-        }
-      });
     }
   </script>
 </body>
