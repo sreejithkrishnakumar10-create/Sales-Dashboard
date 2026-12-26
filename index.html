@@ -439,7 +439,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 id="dealerMatrixTitle" class="text-sm font-bold text-slate-900">Dealer / Builder Name — Monthly Sales Activity</h3>
-                <p id="dealerMatrixSubtitle" class="text-xs text-slate-500">Click any month column header (e.g. Nov 26) to add/remove that month's customers and sales.</p>
+                <p id="dealerMatrixSubtitle" class="text-xs text-slate-500">Lists RP &amp; RPJ dealers (high to low) first, then PJ customers. Click any month header to toggle.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <select id="dealerStatusFilter" onchange="renderDealerMatrix()" class="text-xs border border-slate-300 rounded-md px-2.5 py-1.5 bg-white text-slate-700">
@@ -491,12 +491,6 @@
 
     // Interactive month column selection for Dealer Matrix (defaults to latest month on load)
     let matrixSelectedMonths = new Set();
-
-    const PINNED_BOTTOM_NAME = 'Allcare Builders &Traders (lndia) Pvt Ltd';
-    function isAllcare(partyName) {
-      const s = String(partyName || '').toLowerCase().replace(/\s+/g, ' ').trim();
-      return s.includes('allcare builders');
-    }
 
     const filters = {
       channel: { options: ['Retail', 'RPJ', 'Project'], selected: new Set(['Retail', 'RPJ', 'Project']), lastIdx: null, allLabel: 'All Channels', noneLabel: 'None (0)', format: v => v === 'Retail' ? 'Retail (RP)' : v === 'Project' ? 'Project (PJ)' : v },
@@ -611,7 +605,6 @@
               cell.style.paddingBottom = '8px';
               cell.style.lineHeight = '1.2';
 
-              // Wrap direct text nodes in a flex container to guarantee middle alignment in html2canvas
               if (cell.children.length === 0) {
                 const text = cell.textContent.trim();
                 const wrapper = clonedDoc.createElement('div');
@@ -628,7 +621,6 @@
               }
             });
 
-            // Vertically center all percentage badges and period pills
             clonedArea.querySelectorAll('.wa-table span, #asoPeriodBadge, #asmPeriodBadge').forEach(badge => {
               badge.style.display = 'inline-flex';
               badge.style.alignItems = 'center';
@@ -866,7 +858,6 @@
       filters.month.options = months;
       filters.month.selected = new Set(months);
 
-      // Default Dealer Matrix interactive month selection to the latest (current) month only
       if (months.length > 0) {
         matrixSelectedMonths = new Set([months[months.length - 1]]);
       } else {
@@ -1076,7 +1067,7 @@
       const titles = {
         overview: ['Sales Overview', 'FY 2026-27 • Panther, Rashmi & Others'],
         targets: ['Targets & Team Performance', 'WhatsApp-Ready Tables • ASO/SSO, ASM & RSM'],
-        dealers: ['Dealer / Builder Matrix', 'Click any month header to include/exclude its customers']
+        dealers: ['Dealer / Builder Matrix', 'RP & RPJ dealers (high to low) followed by PJ customers']
       };
       document.getElementById('pageTitle').textContent = titles[page][0];
       document.getElementById('pageSubtitle').textContent = titles[page][1];
@@ -1534,12 +1525,10 @@
       const search = document.getElementById('dealerSearch').value.trim().toLowerCase();
       const displayMonths = [...filters.month.options].reverse();
 
-      // Ensure at least the latest month is active in matrixSelectedMonths
       if (matrixSelectedMonths.size === 0 && displayMonths.length > 0) {
         matrixSelectedMonths.add(displayMonths[0]);
       }
 
-      // KPI Counts based on matrixSelectedMonths (matches visible accounts)
       const dealersInvoicedSet = new Set();
       const projectsInvoicedSet = new Set();
       rawData.forEach(r => {
@@ -1552,18 +1541,20 @@
       document.getElementById('dmKpiDealersInvoiced').textContent = dealersInvoicedSet.size.toLocaleString();
       document.getElementById('dmKpiProjectsInvoiced').textContent = projectsInvoicedSet.size.toLocaleString();
 
-      // Strictly respect Channel, Product, and ASO/SSO filters (so Allcare only shows when Project/PJ is included)
       const baseRows = getFilteredData(true);
 
       const matrix = {};
       baseRows.forEach(r => {
-        if (!matrix[r.party]) matrix[r.party] = { months: {}, address: r.address };
+        if (!matrix[r.party]) matrix[r.party] = { months: {}, address: r.address, isDealer: false };
         matrix[r.party].months[r.month] = (matrix[r.party].months[r.month] || 0) + r.qty;
+        // Mark as RP/RPJ dealer if any of their filtered rows are Retail or RPJ
+        if (r.channel === 'Retail' || r.channel === 'RPJ') {
+          matrix[r.party].isDealer = true;
+        }
       });
 
       let maxCell = 1;
       const entries = [];
-      let allcareEntry = null;
 
       Object.entries(matrix).forEach(([party, info]) => {
         let totalSel = 0;
@@ -1578,22 +1569,21 @@
           if (val > maxCell) maxCell = val;
         });
 
-        const entry = { party, ...info, totalSel, hasSalesInSelectedMonths };
-        if (isAllcare(party)) {
-          allcareEntry = entry;
-        } else {
-          entries.push(entry);
-        }
+        entries.push({ party, ...info, totalSel, hasSalesInSelectedMonths });
       });
 
       const filtered = entries.filter(e => {
-        // Only show customers who have sales in at least one clicked/active month header (e.g., Dec 26 by default)
         if (!e.hasSalesInSelectedMonths) return false;
         if (statusFilter === 'ACTIVE' && e.totalSel <= 0) return false;
         if (statusFilter === 'DORMANT' && e.totalSel > 0) return false;
         if (search && !e.party.toLowerCase().includes(search) && !e.address.toLowerCase().includes(search)) return false;
         return true;
-      }).sort((a, b) => b.totalSel - a.totalSel);
+      }).sort((a, b) => {
+        // Group 1: RP / RPJ dealers first; Group 2: PJ customers after
+        if (a.isDealer !== b.isDealer) return a.isDealer ? -1 : 1;
+        // Within each group, sort highest to lowest sales
+        return b.totalSel - a.totalSel;
+      });
 
       document.getElementById('dealerMatrixHead').innerHTML = `
         <tr>
@@ -1609,9 +1599,9 @@
         </tr>
       `;
 
-      const renderMatrixRow = (e, isAllcareRow = false) => `
-        <tr class="${isAllcareRow ? 'bg-amber-50/70 border-t border-amber-300' : 'hover:bg-slate-50'}">
-          <td class="py-2 px-3 font-medium text-slate-900 sticky left-0 ${isAllcareRow ? 'bg-amber-50' : 'bg-white'} border-r border-slate-100">${e.party}</td>
+      const bodyHtml = filtered.slice(0, 300).map(e => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-3 font-medium text-slate-900 sticky left-0 bg-white border-r border-slate-100">${e.party}</td>
           ${displayMonths.map(m => {
             const isSelected = matrixSelectedMonths.has(m);
             const v = e.months[m] || 0;
@@ -1620,14 +1610,9 @@
             const textColor = alpha > 0.48 ? 'text-white font-semibold' : 'text-slate-800';
             return `<td class="py-2 px-2 text-right heatmap-cell ${textColor}" style="background-color:rgba(220,38,38,${alpha.toFixed(2)})">${v.toFixed(1)}</td>`;
           }).join('')}
-          <td class="py-2 px-3 text-right ${isAllcareRow ? 'font-normal' : 'font-bold'} text-slate-900 border-l border-slate-100">${fmt(e.totalSel)}</td>
+          <td class="py-2 px-3 text-right font-bold text-slate-900 border-l border-slate-100">${fmt(e.totalSel)}</td>
         </tr>
-      `;
-
-      let bodyHtml = filtered.slice(0, 200).map(e => renderMatrixRow(e, false)).join('');
-      if (allcareEntry && allcareEntry.hasSalesInSelectedMonths && (!search || allcareEntry.party.toLowerCase().includes(search))) {
-        bodyHtml += renderMatrixRow(allcareEntry, true);
-      }
+      `).join('');
 
       document.getElementById('dealerMatrixBody').innerHTML = bodyHtml || `
         <tr><td colspan="${displayMonths.length + 2}" class="py-8 text-center text-slate-400">No customers found for the selected filters and month(s).</td></tr>
