@@ -140,7 +140,8 @@
           </div>
         </div>
 
-        <!-- Global Filter Bar (On Targets & Team page, only Month is shown) -->
+        <!-- Global Filter Bar -->
+        <!-- Overview: all 4 | Targets & Team: Month only | Dealer Matrix: Channel, Product, ASO/SSO (Month hidden) -->
         <div class="px-4 sm:px-6 py-2.5 bg-slate-50/90 border-t border-slate-200/80 flex items-center gap-4 overflow-visible flex-wrap">
 
           <!-- Channel Multi-Select -->
@@ -426,12 +427,12 @@
             <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-slate-900 p-4 shadow-sm">
               <p class="text-xs font-medium text-slate-500">Dealers Invoiced</p>
               <p id="dmKpiDealersInvoiced" class="text-2xl font-bold text-slate-900 mt-1">0</p>
-              <p class="text-[11px] text-slate-500 mt-1">Distinct Retail + RPJ in selected period</p>
+              <p class="text-[11px] text-slate-500 mt-1">Distinct Retail + RPJ in selected month(s)</p>
             </div>
             <div class="bg-white rounded-xl border border-slate-200 border-t-4 border-t-amber-600 p-4 shadow-sm">
               <p class="text-xs font-medium text-slate-500">Project Customers Invoiced</p>
               <p id="dmKpiProjectsInvoiced" class="text-2xl font-bold text-slate-900 mt-1">0</p>
-              <p class="text-[11px] text-slate-500 mt-1">Distinct Project (PJ) in selected period</p>
+              <p class="text-[11px] text-slate-500 mt-1">Distinct Project (PJ) in selected month(s)</p>
             </div>
           </div>
 
@@ -439,13 +440,13 @@
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 id="dealerMatrixTitle" class="text-sm font-bold text-slate-900">Dealer / Builder Name — Monthly Sales Activity</h3>
-                <p id="dealerMatrixSubtitle" class="text-xs text-slate-500">Lists RP &amp; RPJ dealers (high to low) first, then PJ customers. Click any month header to toggle.</p>
+                <p id="dealerMatrixSubtitle" class="text-xs text-slate-500">Click any month column header to select months. Lists RP &amp; RPJ dealers first, then PJ customers.</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <select id="dealerStatusFilter" onchange="renderDealerMatrix()" class="text-xs border border-slate-300 rounded-md px-2.5 py-1.5 bg-white text-slate-700">
-                  <option value="ALL" selected>All Accounts</option>
-                  <option value="ACTIVE">Active in Selection</option>
-                  <option value="DORMANT">Dormant (0 in Selection)</option>
+                  <option value="ACTIVE" selected>Active (Invoiced in Selected)</option>
+                  <option value="DORMANT">Dormant (0 in Selected Months)</option>
+                  <option value="ALL">All Accounts</option>
                 </select>
                 <div class="relative">
                   <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2"></i>
@@ -1055,9 +1056,15 @@
         btn.classList.toggle('active', btn.dataset.page === page);
       });
 
+      // Control top filter bar visibility per page
+      // - Overview: all 4 filters
+      // - Targets & Team: Month only
+      // - Dealer Matrix: Channel, Product, ASO/SSO (hide redundant Month filter)
       document.querySelectorAll('[data-filter-wrapper]').forEach(el => {
         const key = el.getAttribute('data-filter-wrapper');
         if (page === 'targets' && key !== 'month') {
+          el.classList.add('hidden');
+        } else if (page === 'dealers' && key === 'month') {
           el.classList.add('hidden');
         } else {
           el.classList.remove('hidden');
@@ -1545,9 +1552,9 @@
 
       const matrix = {};
       baseRows.forEach(r => {
-        if (!matrix[r.party]) matrix[r.party] = { months: {}, address: r.address, isDealer: false };
+        if (!matrix[r.party]) matrix[r.party] = { months: {}, address: r.address, isDealer: false, totalAll: 0 };
         matrix[r.party].months[r.month] = (matrix[r.party].months[r.month] || 0) + r.qty;
-        // Mark as RP/RPJ dealer if any of their filtered rows are Retail or RPJ
+        matrix[r.party].totalAll += r.qty;
         if (r.channel === 'Retail' || r.channel === 'RPJ') {
           matrix[r.party].isDealer = true;
         }
@@ -1566,23 +1573,24 @@
             hasSalesInSelectedMonths = true;
             totalSel += val;
           }
-          if (val > maxCell) maxCell = val;
         });
+
+        Object.values(info.months).forEach(v => { if (v > maxCell) maxCell = v; });
 
         entries.push({ party, ...info, totalSel, hasSalesInSelectedMonths });
       });
 
       const filtered = entries.filter(e => {
-        if (!e.hasSalesInSelectedMonths) return false;
-        if (statusFilter === 'ACTIVE' && e.totalSel <= 0) return false;
-        if (statusFilter === 'DORMANT' && e.totalSel > 0) return false;
+        if (statusFilter === 'ACTIVE' && !e.hasSalesInSelectedMonths) return false;
+        if (statusFilter === 'DORMANT' && e.hasSalesInSelectedMonths) return false;
         if (search && !e.party.toLowerCase().includes(search) && !e.address.toLowerCase().includes(search)) return false;
         return true;
       }).sort((a, b) => {
         // Group 1: RP / RPJ dealers first; Group 2: PJ customers after
         if (a.isDealer !== b.isDealer) return a.isDealer ? -1 : 1;
-        // Within each group, sort highest to lowest sales
-        return b.totalSel - a.totalSel;
+        // For Dormant view, sort by historical total so biggest dormant accounts appear first
+        if (statusFilter === 'DORMANT') return b.totalAll - a.totalAll;
+        return b.totalSel - a.totalSel || b.totalAll - a.totalAll;
       });
 
       document.getElementById('dealerMatrixHead').innerHTML = `
@@ -1595,7 +1603,7 @@
               : 'hover:bg-slate-200 text-slate-600';
             return `<th onclick="toggleMatrixMonth('${m}')" title="Click to toggle ${formatMonth(m)}" class="py-2.5 px-2 text-right font-semibold whitespace-nowrap cursor-pointer select-none transition ${activeCls}">${formatMonth(m)}</th>`;
           }).join('')}
-          <th class="py-2.5 px-3 text-right font-bold text-slate-900 whitespace-nowrap">Total (Sel.)</th>
+          <th class="py-2.5 px-3 text-right font-bold text-slate-900 whitespace-nowrap">${statusFilter === 'DORMANT' ? 'Total (Past)' : 'Total (Sel.)'}</th>
         </tr>
       `;
 
@@ -1605,12 +1613,16 @@
           ${displayMonths.map(m => {
             const isSelected = matrixSelectedMonths.has(m);
             const v = e.months[m] || 0;
-            if (!isSelected || !v) return `<td class="py-2 px-2 text-right text-slate-300">-</td>`;
+            if (!v) return `<td class="py-2 px-2 text-right text-slate-300">-</td>`;
+            // In ACTIVE view, only shade/show selected months; in DORMANT & ALL views, show past months too so you can see when they last bought
+            if (statusFilter === 'ACTIVE' && !isSelected) {
+              return `<td class="py-2 px-2 text-right text-slate-300">-</td>`;
+            }
             const alpha = Math.min(0.85, 0.10 + (v / maxCell) * 0.75);
             const textColor = alpha > 0.48 ? 'text-white font-semibold' : 'text-slate-800';
             return `<td class="py-2 px-2 text-right heatmap-cell ${textColor}" style="background-color:rgba(220,38,38,${alpha.toFixed(2)})">${v.toFixed(1)}</td>`;
           }).join('')}
-          <td class="py-2 px-3 text-right font-bold text-slate-900 border-l border-slate-100">${fmt(e.totalSel)}</td>
+          <td class="py-2 px-3 text-right font-bold text-slate-900 border-l border-slate-100">${fmt(statusFilter === 'DORMANT' ? e.totalAll : e.totalSel)}</td>
         </tr>
       `).join('');
 
