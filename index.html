@@ -74,11 +74,15 @@
         </button>
       </div>
 
-      <!-- Navigation (3 Pages) -->
+      <!-- Navigation (4 Pages) -->
       <nav class="flex-1 py-4 space-y-1">
         <button onclick="switchPage('overview')" data-page="overview" class="nav-item active w-full flex items-center gap-3 px-5 py-2.5 text-sm font-medium hover:bg-slate-800/60 hover:text-white transition">
           <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
           Overview
+        </button>
+        <button onclick="switchPage('daily')" data-page="daily" class="nav-item w-full flex items-center gap-3 px-5 py-2.5 text-sm font-medium hover:bg-slate-800/60 hover:text-white transition">
+          <i data-lucide="calendar-days" class="w-4 h-4"></i>
+          Daily Sales
         </button>
         <button onclick="switchPage('targets')" data-page="targets" class="nav-item w-full flex items-center gap-3 px-5 py-2.5 text-sm font-medium hover:bg-slate-800/60 hover:text-white transition">
           <i data-lucide="target" class="w-4 h-4"></i>
@@ -328,7 +332,132 @@
           </div>
         </section>
 
-        <!-- ==================== PAGE 2: TARGETS & TEAM (WHATSAPP READY) ==================== -->
+        <!-- ==================== PAGE 2: DAILY SALES ==================== -->
+        <section id="page-daily" class="hidden space-y-6">
+          <!-- KPI Row -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+              <p class="text-xs font-medium text-slate-500">Total (Filtered Period)</p>
+              <p id="dailyKpiTotal" class="text-2xl font-bold text-slate-900 mt-1">0.00</p>
+              <p class="text-[11px] text-slate-500 mt-1">Metric Tons (MT)</p>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+              <p class="text-xs font-medium text-slate-500">Active Sale Days</p>
+              <p id="dailyKpiDays" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+              <p class="text-[11px] text-slate-500 mt-1">Days with invoices</p>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+              <p class="text-xs font-medium text-slate-500">Avg Daily Sales</p>
+              <p id="dailyKpiAvg" class="text-2xl font-bold text-emerald-700 mt-1">0.00</p>
+              <p class="text-[11px] text-slate-500 mt-1">MT per active day</p>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+              <p class="text-xs font-medium text-slate-500">Best Single Day</p>
+              <p id="dailyKpiPeak" class="text-2xl font-bold text-rashmi mt-1">0.00</p>
+              <p id="dailyKpiPeakDate" class="text-[11px] text-slate-500 mt-1">-</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
+            <!-- Daily Sales Stacked Bar Chart -->
+            <div class="xl:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Daily Sales Chart (MT)</h3>
+                  <p class="text-[11px] text-slate-500">Use top filters (Channel, Month, Product, ASO/SSO) • Click any bar to view its report</p>
+                </div>
+                <div class="flex items-center gap-3 text-[11px] text-slate-700 font-medium">
+                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rashmiChart"></span>Rashmi</span>
+                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-pantherChart"></span>Panther</span>
+                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-coilsChart"></span>Coils</span>
+                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-others"></span>Others</span>
+                </div>
+              </div>
+              <div class="overflow-x-auto table-scroll">
+                <div class="h-80 min-w-[480px]">
+                  <canvas id="dailySalesChart"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Daily Report Card -->
+            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-xs font-semibold text-slate-600" for="dailyReportDate">Report Date:</label>
+                <div class="flex items-center gap-2">
+                  <input type="date" id="dailyReportDate" onchange="onDailyDateChange(this.value)" class="text-xs border border-slate-300 rounded-md px-2 py-1 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-rashmi/30" />
+                  <button onclick="downloadDailyReportImage()" id="downloadDailyBtn" class="px-2.5 py-1 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-medium flex items-center gap-1 transition">
+                    <i data-lucide="image-down" class="w-3.5 h-3.5"></i>
+                    PNG
+                  </button>
+                </div>
+              </div>
+
+              <!-- Capture Area -->
+              <div id="dailyReportCapture" class="bg-white p-2 inline-block w-full">
+                <table class="w-full border-collapse border-2 border-slate-900 text-center text-sm">
+                  <thead>
+                    <tr class="border-b-2 border-slate-900 bg-white">
+                      <th colspan="2" id="dailyReportTitle" class="py-2 px-3 font-bold text-base text-slate-900">Sales 24-12-2026</th>
+                    </tr>
+                    <tr class="border-b-2 border-slate-900 bg-slate-50">
+                      <th class="py-1.5 px-3 font-bold text-slate-900 border-r border-slate-900 w-1/2">Brand</th>
+                      <th class="py-1.5 px-3 font-bold text-slate-900 w-1/2">Qty (MT)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="border-b border-slate-900">
+                      <td class="py-1.5 px-3 border-r border-slate-900 font-medium text-slate-900">Rashmi</td>
+                      <td id="dailyCellRashmi" class="py-1.5 px-3 font-medium text-slate-900 tabular-nums"></td>
+                    </tr>
+                    <tr class="border-b border-slate-900">
+                      <td class="py-1.5 px-3 border-r border-slate-900 font-medium text-slate-900">Panther</td>
+                      <td id="dailyCellPanther" class="py-1.5 px-3 font-medium text-slate-900 tabular-nums"></td>
+                    </tr>
+                    <tr class="border-b border-slate-900">
+                      <td class="py-1.5 px-3 border-r border-slate-900 font-medium text-slate-900">Coils</td>
+                      <td id="dailyCellCoils" class="py-1.5 px-3 font-medium text-slate-900 tabular-nums"></td>
+                    </tr>
+                    <tr class="border-b-2 border-slate-900">
+                      <td class="py-1.5 px-3 border-r border-slate-900 font-medium text-slate-900">Others</td>
+                      <td id="dailyCellOther" class="py-1.5 px-3 font-medium text-slate-900 tabular-nums"></td>
+                    </tr>
+                    <tr class="bg-slate-50">
+                      <td class="py-2 px-3 border-r border-slate-900 font-bold text-slate-900">Total</td>
+                      <td id="dailyCellTotal" class="py-2 px-3 font-bold text-slate-900 tabular-nums">0.00</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="pt-1 border-t border-slate-100">
+                <p id="dailyFilterNote" class="text-[11px] text-slate-500 leading-relaxed">Showing totals for all selected filters.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Daily Breakdown Table -->
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+            <h3 class="text-sm font-bold text-slate-900 mb-3">Date-Wise Sales Summary (MT)</h3>
+            <div class="overflow-x-auto table-scroll border border-slate-200 rounded-lg max-h-96">
+              <table class="w-full text-xs wa-table border-collapse">
+                <thead class="bg-slate-100 sticky top-0 text-slate-700 border-b border-slate-200">
+                  <tr>
+                    <th class="py-2 px-3 font-bold border-r">Date</th>
+                    <th class="py-2 px-2.5 font-bold border-r text-rashmi">Rashmi</th>
+                    <th class="py-2 px-2.5 font-bold border-r text-panther">Panther</th>
+                    <th class="py-2 px-2.5 font-bold border-r text-coils">Coils</th>
+                    <th class="py-2 px-2.5 font-bold border-r text-others">Others</th>
+                    <th class="py-2 px-3 font-bold text-slate-900">Total (MT)</th>
+                  </tr>
+                </thead>
+                <tbody id="dailyBreakdownBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== PAGE 3: TARGETS & TEAM (WHATSAPP READY) ==================== -->
         <section id="page-targets" class="hidden space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -424,7 +553,7 @@
           </div>
         </section>
 
-        <!-- ==================== PAGE 3: DEALER MATRIX ==================== -->
+        <!-- ==================== PAGE 4: DEALER MATRIX ==================== -->
         <section id="page-dealers" class="hidden space-y-6">
           <!-- Two KPI Cards: Dealers Invoiced & Project Customers Invoiced -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
@@ -492,6 +621,7 @@
     let rawData = [];
     let currentPage = 'overview';
     let newAcctTab = 'dealers';
+    let selectedDailyDate = '';
     let charts = {};
 
     let matrixSelectedMonths = new Set();
@@ -550,11 +680,11 @@
     }
 
     const SAMPLE_DATA = [
-      { date: '2026-12-02', month: '2026-12', party: 'Star Steels And Cements', address: 'Manjeri Road, Malappuram', salesPerson: 'Ameer', product: 'Rashmi', rawProduct: 'Rashmi', qty: 42.58, channel: 'Retail' },
-      { date: '2026-12-04', month: '2026-12', party: 'Universal Build Mart', address: 'Othukungal, Malappuram', salesPerson: 'Ameer', product: 'Panther', rawProduct: 'Panther', qty: 37.89, channel: 'RPJ' },
-      { date: '2026-12-06', month: '2026-12', party: 'Star Agencies', address: 'Pazhamthottam, Ernakulam', salesPerson: 'Sajil Jude', product: 'Coils', rawProduct: 'Coil', qty: 18.40, channel: 'Retail' },
-      { date: '2026-12-08', month: '2026-12', party: 'Allcare Builders &Traders (lndia) Pvt Ltd', address: 'Palakkad Road, Palakkad', salesPerson: 'Direct', product: 'Panther', rawProduct: 'Panther', qty: 112.40, channel: 'Project' },
-      { date: '2026-12-10', month: '2026-12', party: 'Viswas Steels', address: 'Nadathara, Thrissur', salesPerson: 'Amal', product: 'Rashmi', rawProduct: 'Rashmi', qty: 68.55, channel: 'Retail' },
+      { date: '2026-12-24', month: '2026-12', party: 'Star Steels And Cements', address: 'Manjeri Road, Malappuram', salesPerson: 'Ameer', product: 'Rashmi', rawProduct: 'Rashmi', qty: 42.58, channel: 'Retail' },
+      { date: '2026-12-24', month: '2026-12', party: 'Universal Build Mart', address: 'Othukungal, Malappuram', salesPerson: 'Ameer', product: 'Panther', rawProduct: 'Panther', qty: 37.89, channel: 'RPJ' },
+      { date: '2026-12-24', month: '2026-12', party: 'Star Agencies', address: 'Pazhamthottam, Ernakulam', salesPerson: 'Sajil Jude', product: 'Coils', rawProduct: 'Coil', qty: 18.40, channel: 'Retail' },
+      { date: '2026-12-23', month: '2026-12', party: 'Allcare Builders &Traders (lndia) Pvt Ltd', address: 'Palakkad Road, Palakkad', salesPerson: 'Direct', product: 'Panther', rawProduct: 'Panther', qty: 112.40, channel: 'Project' },
+      { date: '2026-12-22', month: '2026-12', party: 'Viswas Steels', address: 'Nadathara, Thrissur', salesPerson: 'Amal', product: 'Rashmi', rawProduct: 'Rashmi', qty: 68.55, channel: 'Retail' },
       { date: '2026-11-12', month: '2026-11', party: 'Star Steels And Cements', address: 'Manjeri Road, Malappuram', salesPerson: 'Ameer', product: 'Panther', rawProduct: 'Panther', qty: 35.10, channel: 'Retail' },
       { date: '2026-11-18', month: '2026-11', party: 'Viswas Steels', address: 'Nadathara, Thrissur', salesPerson: 'Amal', product: 'Rashmi', rawProduct: 'Rashmi', qty: 44.20, channel: 'RPJ' },
       { date: '2026-11-22', month: '2026-11', party: 'Malabar Steel House', address: 'Kozhikode, Kerala', salesPerson: 'Sachin', product: 'Coils', rawProduct: 'Coil', qty: 28.40, channel: 'Retail' }
@@ -575,15 +705,54 @@
       }));
     }
 
-    function getLastInvoiceDateFormatted(rows) {
-      if (!rows || rows.length === 0) return 'N/A';
+    function formatDateDMY(isoDate) {
+      if (!isoDate || !isoDate.includes('-')) return isoDate || 'N/A';
+      const [y, m, d] = isoDate.split('-');
+      return `${d}-${m}-${y}`;
+    }
+
+    function getLastInvoiceDateISO(rows) {
+      if (!rows || rows.length === 0) return '';
       let maxDate = '';
       for (const r of rows) {
         if (r.date && r.date > maxDate) maxDate = r.date;
       }
-      if (!maxDate) return 'N/A';
-      const [y, m, d] = maxDate.split('-');
-      return `${d}-${m}-${y}`;
+      return maxDate;
+    }
+
+    function getLastInvoiceDateFormatted(rows) {
+      const maxDate = getLastInvoiceDateISO(rows);
+      return maxDate ? formatDateDMY(maxDate) : 'N/A';
+    }
+
+    // Download Daily Report Card as PNG
+    async function downloadDailyReportImage() {
+      const area = document.getElementById('dailyReportCapture');
+      const btn = document.getElementById('downloadDailyBtn');
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span>...</span>';
+      try {
+        const canvas = await html2canvas(area, {
+          scale: 3,
+          backgroundColor: '#FFFFFF',
+          useCORS: true,
+          logging: false
+        });
+        const dmy = formatDateDMY(selectedDailyDate || getLastInvoiceDateISO(rawData));
+        const link = document.createElement('a');
+        link.download = `Kallatra_Daily_Sales_${dmy}.png`;
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } catch (err) {
+        alert('Could not generate image: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+        lucide.createIcons();
+      }
     }
 
     // Download BOTH ASO/SSO and ASM/RSM tables as a single PNG image with strict middle vertical alignment
@@ -694,6 +863,36 @@
       }
     };
 
+    const dailyTotalLabelsPlugin = {
+      id: 'dailyTotalLabels',
+      afterDatasetsDraw(chart) {
+        if (chart.canvas.id !== 'dailySalesChart') return;
+        const { ctx, data } = chart;
+        const meta0 = chart.getDatasetMeta(0);
+        if (!meta0 || !meta0.data.length) return;
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '700 9px Inter, sans-serif';
+
+        data.labels.forEach((_, idx) => {
+          let total = 0;
+          let topY = null;
+          data.datasets.forEach((ds, dsIdx) => {
+            const val = ds.data[idx] || 0;
+            total += val;
+            const bar = chart.getDatasetMeta(dsIdx).data[idx];
+            if (bar && val > 0 && (topY === null || bar.y < topY)) topY = bar.y;
+          });
+          if (total > 0 && topY !== null) {
+            ctx.fillText(total >= 100 ? Math.round(total).toString() : total.toFixed(0), meta0.data[idx].x, topY - 3);
+          }
+        });
+        ctx.restore();
+      }
+    };
+
     const channelDonutLabelsPlugin = {
       id: 'channelDonutLabels',
       afterDatasetsDraw(chart) {
@@ -775,6 +974,7 @@
     }
 
     function afterDataLoaded() {
+      selectedDailyDate = getLastInvoiceDateISO(rawData);
       populateSlicers();
       document.getElementById('recordBadge').textContent = `${rawData.length.toLocaleString()} records`;
       applyFilters();
@@ -889,6 +1089,7 @@
         if (filters.month.options.length > 0) {
           matrixSelectedMonths = new Set([filters.month.options[filters.month.options.length - 1]]);
         }
+        selectedDailyDate = getLastInvoiceDateISO(rawData);
       }
       applyFilters();
     }
@@ -1048,6 +1249,7 @@
 
     function applyFilters() {
       if (currentPage === 'overview') renderOverview();
+      else if (currentPage === 'daily') renderDailySales();
       else if (currentPage === 'targets') renderTargets();
       else if (currentPage === 'dealers') renderDealerMatrix();
     }
@@ -1074,6 +1276,7 @@
 
       const titles = {
         overview: ['Sales Overview', 'FY 2026-27 • Panther, Rashmi, Coils & Others'],
+        daily: ['Daily Sales & Report', 'Filter by ASO/SSO, Channel, Month or Product'],
         targets: ['Targets & Team Performance', 'WhatsApp-Ready Tables • ASO/SSO, ASM & RSM'],
         dealers: ['Dealer / Builder Matrix', 'RP & RPJ dealers (high to low) followed by PJ customers']
       };
@@ -1360,7 +1563,141 @@
         : `<tr><td colspan="5" class="py-6 text-center text-slate-400">No new accounts in selected period.</td></tr>`;
     }
 
-    // ==================== PAGE 2: TARGETS & TEAM (WITH COILS COLUMN) ====================
+    // ==================== PAGE 2: DAILY SALES & REPORT ====================
+    function onDailyDateChange(isoDate) {
+      selectedDailyDate = isoDate;
+      renderDailyReportCard();
+    }
+
+    function renderDailyReportCard() {
+      const targetDate = selectedDailyDate || getLastInvoiceDateISO(rawData);
+      const dateInput = document.getElementById('dailyReportDate');
+      if (dateInput && dateInput.value !== targetDate) dateInput.value = targetDate;
+
+      document.getElementById('dailyReportTitle').textContent = `Sales ${formatDateDMY(targetDate)}`;
+
+      const dayRows = rawData.filter(r => {
+        if (r.date !== targetDate) return false;
+        if (!filters.channel.selected.has(r.channel)) return false;
+        if (!filters.product.selected.has(r.product)) return false;
+        if (!filters.salesPerson.selected.has(r.salesPerson)) return false;
+        return true;
+      });
+
+      let rQty = 0, pQty = 0, cQty = 0, oQty = 0;
+      dayRows.forEach(r => {
+        if (r.product === 'Rashmi') rQty += r.qty;
+        else if (r.product === 'Panther') pQty += r.qty;
+        else if (r.product === 'Coils') cQty += r.qty;
+        else oQty += r.qty;
+      });
+      const total = rQty + pQty + cQty + oQty;
+
+      document.getElementById('dailyCellRashmi').textContent = rQty > 0 ? fmt(rQty) : '';
+      document.getElementById('dailyCellPanther').textContent = pQty > 0 ? fmt(pQty) : '';
+      document.getElementById('dailyCellCoils').textContent = cQty > 0 ? fmt(cQty) : '';
+      document.getElementById('dailyCellOther').textContent = oQty > 0 ? fmt(oQty) : '';
+      document.getElementById('dailyCellTotal').textContent = fmt(total);
+
+      const spLabel = document.getElementById('label-salesPerson')?.textContent || 'All Team';
+      const chLabel = document.getElementById('label-channel')?.textContent || 'All Channels';
+      document.getElementById('dailyFilterNote').textContent = `Filter: ${spLabel} • ${chLabel} (${dayRows.length} invoice${dayRows.length === 1 ? '' : 's'}).`;
+    }
+
+    function renderDailySales() {
+      const rows = getFilteredData();
+
+      const byDate = {};
+      let grandTotal = 0;
+      rows.forEach(r => {
+        if (!byDate[r.date]) byDate[r.date] = { Rashmi: 0, Panther: 0, Coils: 0, Others: 0, total: 0 };
+        byDate[r.date][r.product] = (byDate[r.date][r.product] || 0) + r.qty;
+        byDate[r.date].total += r.qty;
+        grandTotal += r.qty;
+      });
+
+      const dKeys = Object.keys(byDate).sort();
+      const activeDays = dKeys.length;
+      const avgDaily = activeDays > 0 ? grandTotal / activeDays : 0;
+
+      let peakVal = 0, peakDate = '-';
+      dKeys.forEach(d => {
+        if (byDate[d].total > peakVal) { peakVal = byDate[d].total; peakDate = formatDateDMY(d); }
+      });
+
+      document.getElementById('dailyKpiTotal').textContent = fmt(grandTotal);
+      document.getElementById('dailyKpiDays').textContent = activeDays.toLocaleString();
+      document.getElementById('dailyKpiAvg').textContent = fmt(avgDaily);
+      document.getElementById('dailyKpiPeak').textContent = fmt(peakVal);
+      document.getElementById('dailyKpiPeakDate').textContent = peakDate;
+
+      if (!selectedDailyDate && dKeys.length > 0) {
+        selectedDailyDate = dKeys[dKeys.length - 1];
+      }
+
+      destroyChart('dailySales');
+      charts.dailySales = new Chart(document.getElementById('dailySalesChart'), {
+        type: 'bar',
+        plugins: [dailyTotalLabelsPlugin],
+        data: {
+          labels: dKeys.map(d => `${d.slice(8, 10)}/${d.slice(5, 7)}`),
+          datasets: [
+            { label: 'Rashmi', data: dKeys.map(d => +byDate[d].Rashmi.toFixed(2)), backgroundColor: '#DC2626', maxBarThickness: 28 },
+            { label: 'Panther', data: dKeys.map(d => +byDate[d].Panther.toFixed(2)), backgroundColor: '#EA580C', maxBarThickness: 28 },
+            { label: 'Coils', data: dKeys.map(d => +byDate[d].Coils.toFixed(2)), backgroundColor: '#4F46E5', maxBarThickness: 28 },
+            { label: 'Others', data: dKeys.map(d => +byDate[d].Others.toFixed(2)), backgroundColor: '#0F766E', maxBarThickness: 28 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 18 } },
+          onClick: (evt, elements) => {
+            if (elements && elements.length > 0) {
+              const idx = elements[0].index;
+              selectedDailyDate = dKeys[idx];
+              renderDailyReportCard();
+            }
+          },
+          scales: {
+            x: { stacked: true, grid: { display: false }, ticks: { font: { size: 10 }, maxRotation: 60 } },
+            y: { stacked: true, grace: '10%' }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: items => items.length ? formatDateDMY(dKeys[items[0].dataIndex]) : '',
+                label: ctx => `${ctx.dataset.label}: ${fmt(ctx.raw)} MT`
+              }
+            }
+          }
+        }
+      });
+
+      const descDates = [...dKeys].reverse();
+      document.getElementById('dailyBreakdownBody').innerHTML = descDates.length
+        ? descDates.map((d, idx) => {
+            const x = byDate[d];
+            const isSel = d === selectedDailyDate;
+            const rowCls = isSel ? 'bg-amber-50' : idx % 2 === 1 ? 'bg-slate-50/60' : 'bg-white';
+            return `
+              <tr onclick="onDailyDateChange('${d}')" class="${rowCls} hover:bg-slate-100 cursor-pointer">
+                <td class="py-2 px-3 font-semibold text-slate-900 border-r whitespace-nowrap">${formatDateDMY(d)}</td>
+                <td class="py-2 px-2.5 font-semibold text-rashmi border-r">${x.Rashmi ? fmt(x.Rashmi) : '-'}</td>
+                <td class="py-2 px-2.5 font-semibold text-panther border-r">${x.Panther ? fmt(x.Panther) : '-'}</td>
+                <td class="py-2 px-2.5 font-semibold text-coils border-r">${x.Coils ? fmt(x.Coils) : '-'}</td>
+                <td class="py-2 px-2.5 font-semibold text-others border-r">${x.Others ? fmt(x.Others) : '-'}</td>
+                <td class="py-2 px-3 font-bold text-slate-900">${fmt(x.total)}</td>
+              </tr>
+            `;
+          }).join('')
+        : `<tr><td colspan="6" class="py-8 text-center text-slate-400">No daily sales found for the selected filters.</td></tr>`;
+
+      renderDailyReportCard();
+    }
+
+    // ==================== PAGE 3: TARGETS & TEAM (WITH COILS COLUMN) ====================
     function pctBadgeClass(pct) {
       if (pct === null) return 'text-slate-400';
       if (pct >= 90) return 'bg-green-700 text-white';
@@ -1497,7 +1834,7 @@
       renderTargets();
     }
 
-    // ==================== PAGE 3: DEALER / BUILDER MATRIX ====================
+    // ==================== PAGE 4: DEALER / BUILDER MATRIX ====================
     function toggleMatrixMonth(ym) {
       if (matrixSelectedMonths.has(ym)) {
         if (matrixSelectedMonths.size > 1) {
