@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30T05:57:55.062Z",
+  "updatedAt": "2026-12-31T04:03:43.009Z",
   "targets": {
     "Abdul Fathah": {
       "label": "Abdul Fathah (KSD)",
@@ -25554,6 +25554,105 @@
       "rawProduct": "Panther",
       "qty": 0.73,
       "channel": "RPJ"
+    },
+    {
+      "date": "2026-12-30",
+      "month": "2026-12",
+      "party": "Amala Associates",
+      "address": "Ground, NP/01/569, Kanjamala Building, Thaliparamba Alakode Coorge Road, Near Asha Bhawan, Meenpatty, Karuvanchal, Kannur, Pin Code : 670571",
+      "salesPerson": "Mithul",
+      "product": "Panther",
+      "rawProduct": "Panther",
+      "qty": 1.54,
+      "channel": "Retail"
+    },
+    {
+      "date": "2026-12-30",
+      "month": "2026-12",
+      "party": "Core Steels",
+      "address": "4785 Sqft Land, TS-196/19BI/1981,83,, Near CSI Church, NH Road - Chungam, Pappinisseri, Kannur, Pin Code : 670561",
+      "salesPerson": "Mithul",
+      "product": "Panther",
+      "rawProduct": "Panther",
+      "qty": 3.04,
+      "channel": "Retail"
+    },
+    {
+      "date": "2026-12-30",
+      "month": "2026-12",
+      "party": "Kallatra Steels",
+      "address": "XXI/2, Uduma Padinjar Road, Uduma, Kasargod, Pin Code : 671319, Ph.No.9745217793",
+      "salesPerson": "Abdul Fathah",
+      "product": "Rashmi",
+      "rawProduct": "Rashmi",
+      "qty": 8.51,
+      "channel": "RPJ"
+    },
+    {
+      "date": "2026-12-30",
+      "month": "2026-12",
+      "party": "A K Traders",
+      "address": "11/418A, Punnapra, Ambalappuzha, Alappuzha, Pin Code : 688005",
+      "salesPerson": "Saifudeen",
+      "product": "Rashmi",
+      "rawProduct": "Rashmi",
+      "qty": 2.51,
+      "channel": "Retail"
+    },
+    {
+      "date": "2026-12-30",
+      "month": "2026-12",
+      "party": "A K Traders",
+      "address": "11/418A, Punnapra, Ambalappuzha, Alappuzha, Pin Code : 688005",
+      "salesPerson": "Saifudeen",
+      "product": "Rashmi",
+      "rawProduct": "Rashmi",
+      "qty": 4.97,
+      "channel": "Retail"
+    },
+    {
+      "date": "2026-12-30",
+      "month": "2026-12",
+      "party": "Amala Associates",
+      "address": "Ground, NP/01/569, Kanjamala Building, Thaliparamba Alakode Coorge Road, Near Asha Bhawan, Meenpatty, Karuvanchal, Kannur, Pin Code : 670571",
+      "salesPerson": "Mithul",
+      "product": "Rashmi",
+      "rawProduct": "Rashmi",
+      "qty": 2.01,
+      "channel": "Retail"
+    },
+    {
+      "date": "2026-12-30",
+      "month": "2026-12",
+      "party": "Core Steels",
+      "address": "4785 Sqft Land, TS-196/19BI/1981,83,, Near CSI Church, NH Road - Chungam, Pappinisseri, Kannur, Pin Code : 670561",
+      "salesPerson": "Mithul",
+      "product": "Rashmi",
+      "rawProduct": "Rashmi",
+      "qty": 9.45,
+      "channel": "Retail"
+    },
+    {
+      "date": "2026-12-30",
+      "month": "2026-12",
+      "party": "Core Steels",
+      "address": "4785 Sqft Land, TS-196/19BI/1981,83,, Near CSI Church, NH Road - Chungam, Pappinisseri, Kannur, Pin Code : 670561",
+      "salesPerson": "Direct",
+      "product": "Rashmi",
+      "rawProduct": "Rashmi",
+      "qty": 7.54,
+      "channel": "RPJ"
+    },
+    {
+      "date": "2026-12-30",
+      "month": "2026-12",
+      "party": "Shubham Enterprises",
+      "address": "Ground Floor, Door No. 2/346-A, Shubham Enterprises, Nazareth Road,, Thaikattukara, Aluva, Ernakulam, Pin Code : 683101",
+      "salesPerson": "Direct",
+      "product": "Panther",
+      "rawProduct": "Panther",
+      "qty": 6.05,
+      "channel": "Project"
     }
   ]
 }
