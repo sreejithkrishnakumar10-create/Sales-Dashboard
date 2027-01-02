@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T04:03:43.009Z",
+  "updatedAt": "2027-01-02T05:04:11.526Z",
   "targets": {
     "Abdul Fathah": {
       "label": "Abdul Fathah (KSD)",
@@ -25653,6 +25653,83 @@
       "rawProduct": "Panther",
       "qty": 6.05,
       "channel": "Project"
+    },
+    {
+      "date": "2026-12-31",
+      "month": "2026-12",
+      "party": "Core Steels",
+      "address": "4785 Sqft Land, TS-196/19BI/1981,83,, Near CSI Church, NH Road - Chungam, Pappinisseri, Kannur, Pin Code : 670561",
+      "salesPerson": "Mithul",
+      "product": "Panther",
+      "rawProduct": "Panther",
+      "qty": 16.08,
+      "channel": "Retail"
+    },
+    {
+      "date": "2026-12-31",
+      "month": "2026-12",
+      "party": "Mattool Agencies",
+      "address": "MP-XIV/12, Mattool Agencies, Mattool Central, Near BSNL, Telephone Exchange, Mattool, Kannur, Pin Code : 670302",
+      "salesPerson": "Mithul",
+      "product": "Rashmi",
+      "rawProduct": "Rashmi",
+      "qty": 12.02,
+      "channel": "Retail"
+    },
+    {
+      "date": "2026-12-31",
+      "month": "2026-12",
+      "party": "Core Steels",
+      "address": "4785 Sqft Land, TS-196/19BI/1981,83,, Near CSI Church, NH Road - Chungam, Pappinisseri, Kannur, Pin Code : 670561",
+      "salesPerson": "Direct",
+      "product": "Rashmi",
+      "rawProduct": "Rashmi",
+      "qty": 5.79,
+      "channel": "RPJ"
+    },
+    {
+      "date": "2026-12-31",
+      "month": "2026-12",
+      "party": "Shubham Enterprises",
+      "address": "Ground Floor, Door No. 2/346-A, Shubham Enterprises, Nazareth Road,, Thaikattukara, Aluva, Ernakulam, Pin Code : 683101",
+      "salesPerson": "Direct",
+      "product": "Rashmi",
+      "rawProduct": "Rashmi",
+      "qty": 1,
+      "channel": "Project"
+    },
+    {
+      "date": "2026-12-31",
+      "month": "2026-12",
+      "party": "Core Steels",
+      "address": "4785 Sqft Land, TS-196/19BI/1981,83,, Near CSI Church, NH Road - Chungam, Pappinisseri, Kannur, Pin Code : 670561",
+      "salesPerson": "Direct",
+      "product": "Rashmi",
+      "rawProduct": "Rashmi",
+      "qty": 14.41,
+      "channel": "RPJ"
+    },
+    {
+      "date": "2026-12-31",
+      "month": "2026-12",
+      "party": "Shiras Steel Traders",
+      "address": "KP-XI/697A, Kallumthazham, Kallumthazham P O, Kollam, Pin Code : 691004",
+      "salesPerson": "Ashiq",
+      "product": "Rashmi",
+      "rawProduct": "Rashmi",
+      "qty": 11,
+      "channel": "Retail"
+    },
+    {
+      "date": "2026-12-31",
+      "month": "2026-12",
+      "party": "Best Roof",
+      "address": "Ground Floor,6/387B,, Best Roof, Mundankal P.O, Lalam Village, Kottayam",
+      "salesPerson": "Direct",
+      "product": "Coils",
+      "rawProduct": "Coil",
+      "qty": 25.55,
+      "channel": "RPJ"
     }
   ]
 }
